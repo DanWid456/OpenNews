@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="news_widget_empty">Ouvrez l\'application pour charger les articles.</string>
+    <string name="news_widget_description">Derniers titres RSS d\'OpenNews.</string>
 </resources>

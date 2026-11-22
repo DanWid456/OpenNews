@@ -7,4 +7,5 @@
     <color name="news_widget_divider">#FFE6E8EC</color>
     <string name="news_widget_title">OpenNews</string>
     <string name="news_widget_empty">Open the app to load articles.</string>
+    <string name="news_widget_description">Latest RSS headlines from OpenNews.</string>
 </resources>

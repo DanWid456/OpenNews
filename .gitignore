@@ -1,0 +1,9 @@
+.idea/
+*.iml
+*.jks
+build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.scratch/

@@ -1,7 +1,7 @@
 /// Zentrale Einstellungen. Die Quellenliste wird aus dem GitHub-Repository
 /// nachgeladen.
 const String kRemoteFeedsUrl =
-    'https://raw.githubusercontent.com/DanWid456/OpenNews-RSS-paywall-free/main/assets/feeds.json';
+    'https://raw.githubusercontent.com/DanWid456/OpenNews/main/assets/feeds.json';
 
 bool get kRemoteConfigured => !kRemoteFeedsUrl.contains('OWNER/REPO');
 
@@ -39,7 +39,9 @@ const int kFreeCustomFeeds = 4;
 const String kAppName = 'OpenNews';
 const String kAppVersion = '1.0.0';
 const String kPrivacyUrl =
-    'https://github.com/DanWid456/OpenNews-RSS-paywall-free/blob/main/PRIVACY.md';
+    'https://github.com/DanWid456/OpenNews/blob/main/PRIVACY.md';
+const String kContactUrl =
+    'https://github.com/DanWid456/OpenNews/blob/main/CONTACT.md';
 const String kContactEmail = 'dawisoft.ch@gmail.com';
 
 /// Link-Bestandteile, an denen Video-Beiträge erkannt werden. Ergänzbar über

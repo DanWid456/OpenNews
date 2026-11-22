@@ -10,14 +10,22 @@ import 'pickers.dart';
 Future<void> showProDialog(BuildContext context) async {
   final app = AppState.instance;
   final messenger = ScaffoldMessenger.of(context);
+  if (!app.pro.storeAvailable || app.pro.product == null) {
+    await app.pro.refreshStore();
+  }
+  if (!context.mounted) return;
   final price = app.pro.priceLabel;
-  final body = tr('pro_dialog', {'m': kFreeCustomFeeds}) +
-      (price.isEmpty ? '' : '\n\n${tr('price', {'p': price})}');
+  final pending = app.pro.pending;
+  final parts = <String>[
+    tr('pro_dialog', {'m': kFreeCustomFeeds}),
+    if (price.isNotEmpty) tr('price', {'p': price}),
+    if (pending) tr('pro_pending'),
+  ];
   await showDialog<void>(
     context: context,
     builder: (dialog) => AlertDialog(
       title: Text(tr('pro_unlock')),
-      content: Text(body),
+      content: Text(parts.join('\n\n')),
       actions: [
         TextButton(
           onPressed: () async {
@@ -29,14 +37,16 @@ Future<void> showProDialog(BuildContext context) async {
           child: Text(tr('pro_restore')),
         ),
         FilledButton(
-          onPressed: () async {
-            Navigator.pop(dialog);
-            final started = await app.pro.buy();
-            if (!started) {
-              messenger
-                  .showSnackBar(SnackBar(content: Text(tr('buy_failed'))));
-            }
-          },
+          onPressed: pending
+              ? null
+              : () async {
+                  Navigator.pop(dialog);
+                  final started = await app.pro.buy();
+                  if (!started) {
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(tr('buy_failed'))));
+                  }
+                },
           child: Text(tr('buy')),
         ),
       ],

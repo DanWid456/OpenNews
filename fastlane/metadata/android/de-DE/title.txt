@@ -1,1 +1,1 @@
-OpenNews: Frei lesbare News
+OpenNews – RSS News Reader

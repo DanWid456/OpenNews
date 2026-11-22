@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="news_widget_empty">Öffne die App, um Artikel zu laden.</string>
+    <string name="news_widget_description">Aktuelle RSS-Schlagzeilen aus OpenNews.</string>
 </resources>

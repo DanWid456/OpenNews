@@ -135,6 +135,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     }
+    if (app.pro.pending) {
+      return ListTile(
+        leading: const Icon(Icons.hourglass_top_outlined),
+        title: Text(tr('pro_unlock')),
+        subtitle: Text(tr('pro_pending')),
+        onTap: () => showProDialog(context),
+      );
+    }
     final price = app.pro.priceLabel;
     return ListTile(
       leading: const Icon(Icons.workspace_premium_outlined),
@@ -354,14 +362,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => app.openInBrowser(kPrivacyUrl),
               ),
               ListTile(
+                leading: const Icon(Icons.public_outlined),
+                title: Text(tr('publisher_contact')),
+                onTap: () => app.openInBrowser(kContactUrl),
+              ),
+              ListTile(
                 leading: const Icon(Icons.mail_outline),
                 title: Text(tr('contact')),
                 subtitle: const Text(kContactEmail),
                 onTap: () async {
+                  var launched = false;
                   try {
-                    await launchUrl(
+                    launched = await launchUrl(
                         Uri(scheme: 'mailto', path: kContactEmail));
                   } catch (_) {}
+                  if (!launched) {
+                    await Clipboard.setData(
+                        const ClipboardData(text: kContactEmail));
+                    _snack(tr('email_copied'));
+                  }
                 },
               ),
             ],

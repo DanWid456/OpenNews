@@ -6,7 +6,7 @@ ausblendet. Alles läuft auf dem Gerät, es gibt keinen eigenen Server.
 ## Einrichten
 
 1. Den Inhalt dieses Ordners ins Repository
-   `DanWid456/OpenNews-RSS-paywall-free` (Branch `main`) hochladen.
+   `DanWid456/OpenNews` (Branch `main`) hochladen.
 2. Die Quellenliste wird online aus `assets/feeds.json` dieses Repositorys
    nachgeladen. Die Adresse steht in `lib/config.dart`.
 3. Der Workflow `.github/workflows/build.yml` baut bei jedem Push auf `main`
@@ -120,8 +120,8 @@ Tests gedacht.
 - Store-Grafiken: `store/icon_512.png`, `store/feature_graphic_1024x500.png`.
 - Store-Texte in fünf Sprachen: `store/STORE_LISTING.md` und
   `fastlane/metadata/android/<Sprache>/`.
-- Datenschutzerklärung: `PRIVACY.md` (Link in der App unter Einstellungen →
-  Über die App).
+- Datenschutzerklärung: `PRIVACY.md` und Herausgeber/Kontakt: `CONTACT.md`
+  (beide direkt in der App unter Einstellungen → Über die App verlinkt).
 
 ### Upload-Schlüssel einrichten (einmalig)
 1. In Android Studio: Build → Generate Signed App Bundle or APK → Android App
@@ -139,10 +139,13 @@ Tests gedacht.
   Veröffentlichung nicht mehr änderbar). Play App Signing aktiv lassen.
 - Einmalkauf `pro_upgrade` anlegen und aktivieren, Preis dort festlegen.
 - Datenschutz-URL:
-  `https://github.com/DanWid456/OpenNews-RSS-paywall-free/blob/main/PRIVACY.md`
+  `https://github.com/DanWid456/OpenNews/blob/main/PRIVACY.md`
+- Kontakt-URL (Erklärung «News-App»):
+  `https://github.com/DanWid456/OpenNews/blob/main/CONTACT.md`
+- Nutzungsbedingungen-URL (Händlerstatus):
+  `https://github.com/DanWid456/OpenNews/blob/main/TERMS.md`
 - Datensicherheit: Die App erhebt und teilt keine Daten.
-- Erklärung «News-App»: Herausgeber und Kontakt angeben; jede Meldung nennt
-  ihre Quelle.
+- Erklärung «News-App»: als Aggregator angeben; jede Meldung nennt ihre Quelle.
 - Inhaltseinstufung (Fragebogen), Zielgruppe (nicht für Kinder), Werbung: keine.
 - Screenshots vom Handy (mind. 2, besser 4–8).
 - Neue private Entwicklerkonten: geschlossener Test mit mindestens 12
