@@ -120,8 +120,8 @@ Tests gedacht.
 - Store-Grafiken: `store/icon_512.png`, `store/feature_graphic_1024x500.png`.
 - Store-Texte in fünf Sprachen: `store/STORE_LISTING.md` und
   `fastlane/metadata/android/<Sprache>/`.
-- Datenschutzerklärung: `PRIVACY.md` (Link in der App unter Einstellungen →
-  Über die App).
+- Datenschutzerklärung: `PRIVACY.md` und Herausgeber/Kontakt: `CONTACT.md`
+  (beide direkt in der App unter Einstellungen → Über die App verlinkt).
 
 ### Upload-Schlüssel einrichten (einmalig)
 1. In Android Studio: Build → Generate Signed App Bundle or APK → Android App
@@ -140,9 +140,10 @@ Tests gedacht.
 - Einmalkauf `pro_upgrade` anlegen und aktivieren, Preis dort festlegen.
 - Datenschutz-URL:
   `https://github.com/DanWid456/OpenNews-RSS-paywall-free/blob/main/PRIVACY.md`
+- Kontakt-URL (Erklärung «News-App»):
+  `https://github.com/DanWid456/OpenNews-RSS-paywall-free/blob/main/CONTACT.md`
 - Datensicherheit: Die App erhebt und teilt keine Daten.
-- Erklärung «News-App»: Herausgeber und Kontakt angeben; jede Meldung nennt
-  ihre Quelle.
+- Erklärung «News-App»: als Aggregator angeben; jede Meldung nennt ihre Quelle.
 - Inhaltseinstufung (Fragebogen), Zielgruppe (nicht für Kinder), Werbung: keine.
 - Screenshots vom Handy (mind. 2, besser 4–8).
 - Neue private Entwicklerkonten: geschlossener Test mit mindestens 12

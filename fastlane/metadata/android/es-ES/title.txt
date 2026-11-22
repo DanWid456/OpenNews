@@ -1,1 +1,1 @@
-OpenNews: noticias sin paywall
+OpenNews – RSS News Reader

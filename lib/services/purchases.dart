@@ -10,6 +10,8 @@ import '../config.dart';
 class ProService extends ChangeNotifier {
   bool _purchased = false;
   bool storeAvailable = false;
+  bool pending = false;
+  String? lastError;
   ProductDetails? product;
   StreamSubscription<List<PurchaseDetails>>? _sub;
   SharedPreferences? _prefs;
@@ -20,16 +22,30 @@ class ProService extends ChangeNotifier {
   Future<void> init(SharedPreferences prefs) async {
     _prefs = prefs;
     _purchased = prefs.getBool('pro') ?? false;
+    await refreshStore(restore: true);
+  }
+
+  /// Verbindet sich mit Google Play und lädt die Produktdetails (bei Bedarf
+  /// erneut, z. B. wenn das Gerät beim Start offline war).
+  Future<void> refreshStore({bool restore = false}) async {
     try {
       final iap = InAppPurchase.instance;
       storeAvailable = await iap.isAvailable();
-      if (!storeAvailable) return;
-      _sub = iap.purchaseStream.listen(_onPurchases, onError: (_) {});
+      if (!storeAvailable) {
+        notifyListeners();
+        return;
+      }
+      _sub ??= iap.purchaseStream.listen(_onPurchases, onError: (_) {
+        pending = false;
+        notifyListeners();
+      });
       final response = await iap.queryProductDetails({kProProductId});
       if (response.productDetails.isNotEmpty) {
         product = response.productDetails.first;
       }
-      await iap.restorePurchases();
+      if (restore) {
+        await iap.restorePurchases();
+      }
     } catch (_) {
       storeAvailable = false;
     }
@@ -38,23 +54,44 @@ class ProService extends ChangeNotifier {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
-      if (p.productID == kProProductId &&
-          (p.status == PurchaseStatus.purchased ||
-              p.status == PurchaseStatus.restored)) {
-        _purchased = true;
-        await _prefs?.setBool('pro', true);
-        notifyListeners();
+      if (p.productID == kProProductId) {
+        switch (p.status) {
+          case PurchaseStatus.pending:
+            pending = true;
+            lastError = null;
+            notifyListeners();
+          case PurchaseStatus.purchased:
+          case PurchaseStatus.restored:
+            _purchased = true;
+            pending = false;
+            lastError = null;
+            await _prefs?.setBool('pro', true);
+            notifyListeners();
+          case PurchaseStatus.error:
+            pending = false;
+            lastError = p.error?.message;
+            notifyListeners();
+          case PurchaseStatus.canceled:
+            pending = false;
+            notifyListeners();
+        }
       }
       if (p.pendingCompletePurchase) {
-        await InAppPurchase.instance.completePurchase(p);
+        try {
+          await InAppPurchase.instance.completePurchase(p);
+        } catch (_) {}
       }
     }
   }
 
   /// Startet den Kauf. `false`, wenn der Store oder das Produkt fehlt.
   Future<bool> buy() async {
+    if (!storeAvailable || product == null) {
+      await refreshStore();
+    }
     final prod = product;
     if (!storeAvailable || prod == null) return false;
+    lastError = null;
     try {
       return await InAppPurchase.instance
           .buyNonConsumable(purchaseParam: PurchaseParam(productDetails: prod));
@@ -64,6 +101,9 @@ class ProService extends ChangeNotifier {
   }
 
   Future<void> restore() async {
+    if (!storeAvailable) {
+      await refreshStore();
+    }
     if (!storeAvailable) return;
     try {
       await InAppPurchase.instance.restorePurchases();

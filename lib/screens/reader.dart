@@ -47,7 +47,8 @@ class ReaderScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: EdgeInsets.fromLTRB(
+            20, 8, 20, 40 + MediaQuery.paddingOf(context).bottom),
         children: [
           Text(article.title,
               style: text.headlineSmall!

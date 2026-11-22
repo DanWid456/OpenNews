@@ -137,7 +137,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _openFromWidget(Uri? uri) async {
-    if (uri == null || !uri.scheme.startsWith('http')) return;
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
     final link = uri.toString();
     await db.setRead(link);
     await openInBrowser(link);
@@ -547,7 +547,10 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     final list = <Article>[];
     for (final it in parsed.items.take(40)) {
-      if (!it.link.startsWith('http') || it.title.isEmpty) continue;
+      if ((!it.link.startsWith('http://') && !it.link.startsWith('https://')) ||
+          it.title.isEmpty) {
+        continue;
+      }
       var status = PaywallStatus.unchecked;
       if (e.unfiltered || e.source.paywallFree) {
         status = PaywallStatus.free;
@@ -630,7 +633,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> openInBrowser(String link) async {
     final uri = Uri.tryParse(link);
-    if (uri == null) return;
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
     try {
       await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
     } catch (_) {

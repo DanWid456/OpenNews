@@ -33,7 +33,7 @@ List<FeedSuggestion> _discover(String body, Uri base) {
     } catch (_) {
       continue;
     }
-    if (!url.scheme.startsWith('http')) continue;
+    if (url.scheme != 'http' && url.scheme != 'https') continue;
     final title = (link.attributes['title'] ?? '').trim();
     out.add(FeedSuggestion(title.isEmpty ? siteTitle : title, url.toString()));
     if (out.length >= 4) break;

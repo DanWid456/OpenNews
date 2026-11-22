@@ -159,7 +159,10 @@ Future<DeepCheckResult?> checkArticle(
   final image = out['image'] as String?;
   return DeepCheckResult(
     PaywallStatus.values[out['status'] as int],
-    (image != null && image.startsWith('http')) ? image : null,
+    (image != null &&
+            (image.startsWith('http://') || image.startsWith('https://')))
+        ? image
+        : null,
     isVideo: out['video'] == true,
   );
 }

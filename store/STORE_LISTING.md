@@ -4,9 +4,9 @@ Grenzen: Titel 30, Kurzbeschreibung 80, Beschreibung 4000 Zeichen.
 
 ## Deutsch (de-DE)
 
-**Titel** (27 Zeichen)
+**Titel** (26 Zeichen)
 
-OpenNews: Frei lesbare News
+OpenNews – RSS News Reader
 
 **Kurzbeschreibung** (79 Zeichen)
 
@@ -47,9 +47,9 @@ OpenNews umgeht keine Bezahlschranken. Artikel öffnen sich auf der Website des 
 
 ## Französisch (fr-FR)
 
-**Titel** (30 Zeichen)
+**Titel** (26 Zeichen)
 
-OpenNews: actus en accès libre
+OpenNews – RSS News Reader
 
 **Kurzbeschreibung** (76 Zeichen)
 
@@ -90,9 +90,9 @@ OpenNews ne contourne aucun paywall. Les articles s’ouvrent sur le site de l�
 
 ## Italienisch (it-IT)
 
-**Titel** (28 Zeichen)
+**Titel** (26 Zeichen)
 
-OpenNews: news senza paywall
+OpenNews – RSS News Reader
 
 **Kurzbeschreibung** (78 Zeichen)
 
@@ -133,9 +133,9 @@ OpenNews non aggira alcun paywall. Gli articoli si aprono sul sito dell’editor
 
 ## Englisch (en-US)
 
-**Titel** (27 Zeichen)
+**Titel** (26 Zeichen)
 
-OpenNews: Free-to-read news
+OpenNews – RSS News Reader
 
 **Kurzbeschreibung** (72 Zeichen)
 
@@ -176,9 +176,9 @@ OpenNews does not bypass paywalls. Articles open on the publisher's website. Det
 
 ## Spanisch (es-ES)
 
-**Titel** (30 Zeichen)
+**Titel** (26 Zeichen)
 
-OpenNews: noticias sin paywall
+OpenNews – RSS News Reader
 
 **Kurzbeschreibung** (74 Zeichen)
 

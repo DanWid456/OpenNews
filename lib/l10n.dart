@@ -191,7 +191,11 @@ const Map<String, String> _de = {
   'sec_about': 'Über die App',
   'version': 'Version {v}',
   'privacy': 'Datenschutzerklärung',
-  'contact': 'Kontakt',
+  'publisher_contact': 'Herausgeber & Kontakt',
+  'contact': 'E-Mail',
+  'email_copied': 'E-Mail-Adresse in die Zwischenablage kopiert.',
+  'pro_pending':
+      'Zahlung ausstehend – Pro wird automatisch aktiviert, sobald Google Play den Kauf abschliesst.',
 };
 
 const Map<String, String> _fr = {
@@ -361,7 +365,11 @@ const Map<String, String> _fr = {
   'sec_about': 'À propos',
   'version': 'Version {v}',
   'privacy': 'Politique de confidentialité',
-  'contact': 'Contact',
+  'publisher_contact': 'Éditeur & contact',
+  'contact': 'E-mail',
+  'email_copied': 'Adresse e-mail copiée dans le presse-papiers.',
+  'pro_pending':
+      'Paiement en attente – Pro sera activé automatiquement dès confirmation par Google Play.',
 };
 
 const Map<String, String> _it = {
@@ -527,7 +535,11 @@ const Map<String, String> _it = {
   'sec_about': 'Informazioni',
   'version': 'Versione {v}',
   'privacy': 'Informativa sulla privacy',
-  'contact': 'Contatto',
+  'publisher_contact': 'Editore e contatti',
+  'contact': 'E-mail',
+  'email_copied': 'Indirizzo e-mail copiato negli appunti.',
+  'pro_pending':
+      'Pagamento in sospeso – Pro si attiverà automaticamente al termine della conferma su Google Play.',
 };
 
 const Map<String, String> _en = {
@@ -690,7 +702,11 @@ const Map<String, String> _en = {
   'sec_about': 'About',
   'version': 'Version {v}',
   'privacy': 'Privacy policy',
-  'contact': 'Contact',
+  'publisher_contact': 'Publisher & contact',
+  'contact': 'Email',
+  'email_copied': 'Email address copied to the clipboard.',
+  'pro_pending':
+      'Payment pending – Pro will activate automatically once Google Play completes the purchase.',
 };
 
 const Map<String, String> _es = {
@@ -844,5 +860,9 @@ const Map<String, String> _es = {
   'sec_about': 'Acerca de',
   'version': 'Versión {v}',
   'privacy': 'Política de privacidad',
-  'contact': 'Contacto',
+  'publisher_contact': 'Editor y contacto',
+  'contact': 'Correo electrónico',
+  'email_copied': 'Dirección de correo copiada al portapapeles.',
+  'pro_pending':
+      'Pago pendiente: Pro se activará automáticamente cuando Google Play complete la compra.',
 };
