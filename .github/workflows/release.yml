@@ -26,14 +26,19 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Upload-Schlüssel bereitstellen
+      - name: Upload-Schlüssel und Secrets prüfen
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
-          if [ -z "$UPLOAD_KEYSTORE_BASE64" ]; then
-            echo "Das Secret UPLOAD_KEYSTORE_BASE64 fehlt."
-            exit 1
-          fi
+          for var in UPLOAD_KEYSTORE_BASE64 UPLOAD_STORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "Das Secret $var fehlt."
+              exit 1
+            fi
+          done
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
@@ -49,12 +54,28 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Statische Prüfung
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: App-Bundle bauen
         env:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: flutter build appbundle --release
+
+      - name: Play Billing Library prüfen (>= 8.0.0)
+        env:
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew :app:dependencyInsight --dependency com.android.billingclient --configuration releaseRuntimeClasspath | tee billing.txt
+          if ! grep -qE "com\.android\.billingclient:billing:(8|9|[1-9][0-9])\." billing.txt; then
+            echo "Play Billing Library muss mindestens Version 8.0.0 sein – abgebrochen."
+            exit 1
+          fi
 
       - name: Signatur prüfen
         run: |
