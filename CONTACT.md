@@ -3,7 +3,7 @@
 Stand: November 2026
 
 **App:** OpenNews (`ch.dawisoft.opennews`)  
-**Herausgeber / Entwickler:** Daniel Widmer, Schweiz  
+**Herausgeber / Entwickler:** dawisoft (Daniel Widmer, Schweiz)  
 **E-Mail:** dawisoft.ch@gmail.com  
 **Projektseite:** https://github.com/DanWid456/OpenNews
 
@@ -31,7 +31,7 @@ per E-Mail unter **dawisoft.ch@gmail.com**.
 Last updated: November 2026
 
 **App:** OpenNews (`ch.dawisoft.opennews`)  
-**Publisher / Developer:** Daniel Widmer, Switzerland  
+**Publisher / Developer:** dawisoft (Daniel Widmer, Switzerland)  
 **Email:** dawisoft.ch@gmail.com  
 **Project page:** https://github.com/DanWid456/OpenNews
 

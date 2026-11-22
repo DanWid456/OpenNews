@@ -2,7 +2,7 @@
 
 Stand: November 2026
 
-**Anbieter:** Daniel Widmer, Schweiz  
+**Anbieter:** dawisoft (Daniel Widmer, Schweiz)  
 **E-Mail:** dawisoft.ch@gmail.com  
 **App:** OpenNews (`ch.dawisoft.opennews`)
 
@@ -86,7 +86,7 @@ Bei Fragen oder Anliegen kontaktiere uns unter **dawisoft.ch@gmail.com**
 
 Last updated: November 2026
 
-**Provider:** Daniel Widmer, Switzerland  
+**Provider:** dawisoft (Daniel Widmer, Switzerland)  
 **Email:** dawisoft.ch@gmail.com  
 **App:** OpenNews (`ch.dawisoft.opennews`)
 

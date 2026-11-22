@@ -2,7 +2,7 @@
 
 Stand: November 2026
 
-**Verantwortlich:** Daniel Widmer, Schweiz – E-Mail: dawisoft.ch@gmail.com
+**Verantwortlich:** dawisoft (Daniel Widmer, Schweiz) – E-Mail: dawisoft.ch@gmail.com
 
 ## Kurzfassung
 
@@ -62,7 +62,7 @@ Fragen zum Datenschutz: dawisoft.ch@gmail.com
 
 Last updated: November 2026
 
-**Controller:** Daniel Widmer, Switzerland – email: dawisoft.ch@gmail.com
+**Controller:** dawisoft (Daniel Widmer, Switzerland) – email: dawisoft.ch@gmail.com
 
 ## Summary
 
