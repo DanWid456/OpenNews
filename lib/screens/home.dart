@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../l10n.dart';
+import '../widgets/nav_icons.dart';
 import '../widgets/tiles.dart';
 import 'settings.dart';
 import 'sources.dart';
@@ -45,9 +46,13 @@ class _HomeShellState extends State<HomeShell> {
                 selectedIcon: const Icon(Icons.bookmark),
                 label: tr('nav_saved')),
             NavigationDestination(
-                icon: const Icon(Icons.rss_feed), label: tr('nav_sources')),
+                icon: const OpenNewsSourcesIcon(),
+                selectedIcon: const OpenNewsSourcesIcon(selected: true),
+                label: tr('nav_sources')),
             NavigationDestination(
-                icon: const Icon(Icons.tune), label: tr('nav_settings')),
+                icon: const OpenNewsSettingsIcon(),
+                selectedIcon: const OpenNewsSettingsIcon(selected: true),
+                label: tr('nav_settings')),
           ],
         ),
       ),

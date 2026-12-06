@@ -11,24 +11,104 @@ import '../widgets/pickers.dart';
 class SourcesScreen extends StatelessWidget {
   const SourcesScreen({super.key});
 
-  String _subtitle(FeedEntry e, SourceStats? s) {
-    final cat =
-        e.categories.isEmpty ? '' : '${tr('cat_${e.categories.first}')}\n';
-    if (e.unfiltered) return '$cat${tr('filter_off')}';
-    if (s == null || s.total == 0) return '$cat${tr('stats_none')}';
-    return cat +
-        tr('stats_line', {
-          'f': s.free,
-          'p': s.paywall,
-          'u': s.unclear,
-          'q': s.paywallPercent,
-        });
+  Widget _paywallBadge(BuildContext context, int percent) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final Color bg;
+    final Color fg;
+    final Color border;
+    if (percent <= 15) {
+      bg = dark ? const Color(0xFF143D24) : const Color(0xFFDDF3E4);
+      fg = dark ? const Color(0xFF9BE5B4) : const Color(0xFF0E5A2A);
+      border = dark ? const Color(0xFF2B6B42) : const Color(0xFF9AD3AE);
+    } else if (percent < 50) {
+      bg = dark ? const Color(0xFF472D06) : const Color(0xFFFFECC7);
+      fg = dark ? const Color(0xFFFFD180) : const Color(0xFF7A4100);
+      border = dark ? const Color(0xFF7A5012) : const Color(0xFFE6B566);
+    } else {
+      bg = dark ? const Color(0xFF531817) : const Color(0xFFFDE2E1);
+      fg = dark ? const Color(0xFFFFB4AB) : const Color(0xFF8C1D18);
+      border = dark ? const Color(0xFF8C2D2B) : const Color(0xFFE59894);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: border),
+      ),
+      child: Text(
+        tr('stats_badge', {'q': percent}),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: fg,
+          height: 1.25,
+        ),
+      ),
+    );
+  }
+
+  Widget _subtitle(BuildContext context, FeedEntry e, SourceStats? s) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final text = theme.textTheme;
+    final cat = e.categories.isEmpty ? null : tr('cat_${e.categories.first}');
+    final catStyle = text.bodySmall!.copyWith(
+      color: scheme.onSurface.withAlpha(204),
+      fontWeight: FontWeight.w500,
+    );
+
+    final Widget statusRow;
+    if (e.unfiltered) {
+      statusRow = Text(
+        tr('filter_off'),
+        style: text.bodySmall!.copyWith(color: scheme.onSurface),
+      );
+    } else if (s == null || s.total == 0) {
+      statusRow = Text(
+        tr('stats_none'),
+        style: text.bodySmall!.copyWith(color: scheme.onSurface.withAlpha(185)),
+      );
+    } else {
+      statusRow = Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _paywallBadge(context, s.paywallPercent),
+          Text(
+            tr('stats_counts', {'f': s.free, 'p': s.paywall, 'u': s.unclear}),
+            style: text.bodySmall!.copyWith(
+              color: scheme.onSurface,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (cat != null) ...[
+            Text(cat, style: catStyle),
+            const SizedBox(height: 4),
+          ],
+          statusRow,
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final app = AppState.instance;
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final scheme = theme.colorScheme;
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) {
@@ -42,9 +122,13 @@ class SourcesScreen extends StatelessWidget {
         final custom = all.where((e) => e.isCustom).toList();
 
         Widget tile(FeedEntry e) => ListTile(
-              title: Text(e.listName),
-              subtitle: Text(_subtitle(e, app.stats[e.url])),
-              isThreeLine: true,
+              title: Text(
+                e.listName,
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              subtitle: _subtitle(context, e, app.stats[e.url]),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               onTap: () => showDialog<void>(
                   context: context,
                   builder: (_) => EditFeedDialog(entry: e)),
@@ -65,9 +149,13 @@ class SourcesScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 88),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text('${tr('sources_hint')}\n\n${tr('sources_widget')}',
-                    style: text.bodySmall),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Text(
+                  '${tr('sources_hint')}\n\n${tr('sources_widget')}',
+                  style: text.bodySmall!.copyWith(
+                    color: scheme.onSurface.withAlpha(210),
+                  ),
+                ),
               ),
               if (all.isEmpty) ListTile(title: Text(tr('err_no_sources'))),
               if (own.isNotEmpty) SectionHeader(tr('src_own_country')),
