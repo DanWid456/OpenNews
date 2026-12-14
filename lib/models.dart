@@ -301,3 +301,139 @@ class SourceStats {
   int get total => free + paywall + unclear;
   int get paywallPercent => total == 0 ? 0 : (paywall * 100 / total).round();
 }
+
+/// Ein Artikel im Feed, optional mit gebündelten Duplikaten anderer Quellen.
+class FeedItem {
+  final Article primary;
+  final List<Article> duplicates;
+  const FeedItem(this.primary, [this.duplicates = const []]);
+}
+
+/// Hinweis zu einer Website aus `rules.json` (PUR-Abo / harte Paywall).
+class DomainWarning {
+  final String domain;
+  final bool isPur;
+  final bool isHardPaywall;
+
+  const DomainWarning({
+    required this.domain,
+    required this.isPur,
+    required this.isHardPaywall,
+  });
+
+  bool get hasAny => isPur || isHardPaywall;
+}
+
+/// Remote aktualisierbare Domain-Regeln (`assets/rules.json`):
+/// PUR-Abo-/Cookie-Paywall-Domains, harte Paywalls und Verlags-Paywall-Regeln.
+class DomainRuleSet {
+  final int schemaVersion;
+  final int version;
+  final Set<String> purDomains;
+  final Set<String> hardPaywallDomains;
+  final Map<String, PaywallRules> domainRules;
+
+  const DomainRuleSet({
+    required this.schemaVersion,
+    required this.version,
+    required this.purDomains,
+    required this.hardPaywallDomains,
+    required this.domainRules,
+  });
+
+  factory DomainRuleSet.empty() => const DomainRuleSet(
+        schemaVersion: 1,
+        version: 0,
+        purDomains: <String>{},
+        hardPaywallDomains: <String>{},
+        domainRules: <String, PaywallRules>{},
+      );
+
+  static String? normalizeHost(String raw) {
+    var s = raw.trim().toLowerCase();
+    if (s.isEmpty || s.contains(' ')) return null;
+    if (!s.contains('://')) s = 'https://$s';
+    final host = Uri.tryParse(s)?.host.toLowerCase() ?? '';
+    if (host.isEmpty || !host.contains('.')) return null;
+    return host.startsWith('www.') ? host.substring(4) : host;
+  }
+
+  static Iterable<String> _candidates(String host) sync* {
+    var current = host;
+    while (current.contains('.')) {
+      yield current;
+      final dot = current.indexOf('.');
+      if (dot < 0) break;
+      current = current.substring(dot + 1);
+    }
+  }
+
+  DomainWarning? warningFor(String urlOrInput) {
+    final host = normalizeHost(urlOrInput);
+    if (host == null) return null;
+    String? matched;
+    var isPur = false;
+    var isHard = false;
+    for (final c in _candidates(host)) {
+      if (purDomains.contains(c)) {
+        isPur = true;
+        matched ??= c;
+      }
+      if (hardPaywallDomains.contains(c)) {
+        isHard = true;
+        matched ??= c;
+      }
+    }
+    if (!isPur && !isHard) return null;
+    return DomainWarning(
+      domain: matched ?? host,
+      isPur: isPur,
+      isHardPaywall: isHard,
+    );
+  }
+
+  PaywallRules rulesForUrl(String url) {
+    final host = normalizeHost(url);
+    if (host == null) return const PaywallRules();
+    for (final c in _candidates(host)) {
+      final rules = domainRules[c];
+      if (rules != null) return rules;
+    }
+    return const PaywallRules();
+  }
+
+  static DomainRuleSet parse(String text) {
+    final j = jsonDecode(text);
+    if (j is! Map) throw const FormatException('rules.json: kein Objekt');
+    final schema = j['schemaVersion'];
+    final version = j['version'];
+    if (schema is! int || version is! int) {
+      throw const FormatException('rules.json: Pflichtfelder fehlen');
+    }
+    final pur = <String>{
+      for (final s in _strList(j['purDomains']))
+        if (normalizeHost(s) != null) normalizeHost(s)!,
+    };
+    final hard = <String>{
+      for (final s in _strList(j['hardPaywallDomains']))
+        if (normalizeHost(s) != null) normalizeHost(s)!,
+    };
+    final rules = <String, PaywallRules>{};
+    final rawRules = j['domainRules'];
+    if (rawRules is Map) {
+      rawRules.forEach((k, v) {
+        final host = normalizeHost(k.toString());
+        if (host != null && v is Map) {
+          rules[host] = PaywallRules.fromJson(v);
+        }
+      });
+    }
+    return DomainRuleSet(
+      schemaVersion: schema,
+      version: version,
+      purDomains: pur,
+      hardPaywallDomains: hard,
+      domainRules: rules,
+    );
+  }
+}

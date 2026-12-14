@@ -145,10 +145,70 @@ class _AddFeedDialogState extends State<AddFeedDialog> {
     }
   }
 
+  Widget _warningBox(BuildContext context, DomainWarning warning) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = warning.isHardPaywall
+        ? (dark ? const Color(0xFF531817) : const Color(0xFFFDE2E1))
+        : (dark ? const Color(0xFF472D06) : const Color(0xFFFFF3CD));
+    final fg = warning.isHardPaywall
+        ? (dark ? const Color(0xFFFFB4AB) : const Color(0xFF8C1D18))
+        : (dark ? const Color(0xFFFFE082) : const Color(0xFF6B4800));
+    final border = warning.isHardPaywall
+        ? (dark ? const Color(0xFF8C2D2B) : const Color(0xFFE59894))
+        : (dark ? const Color(0xFF7A5012) : const Color(0xFFE5C97B));
+    final lines = <Widget>[];
+    if (warning.isPur) {
+      lines.add(Text(
+        tr('warn_pur_title'),
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: fg),
+      ));
+      lines.add(const SizedBox(height: 2));
+      lines.add(Text(
+        tr('warn_pur_body', {'d': warning.domain}),
+        style: TextStyle(fontSize: 12.5, color: fg, height: 1.35),
+      ));
+    }
+    if (warning.isHardPaywall) {
+      if (lines.isNotEmpty) lines.add(const SizedBox(height: 8));
+      lines.add(Text(
+        tr('warn_hard_title'),
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: fg),
+      ));
+      lines.add(const SizedBox(height: 2));
+      lines.add(Text(
+        tr('warn_hard_body', {'d': warning.domain}),
+        style: TextStyle(fontSize: 12.5, color: fg, height: 1.35),
+      ));
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 20, color: fg),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: lines,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final found = suggestions;
     final busy = saving || searching;
+    final warning = app.domainWarningFor(queryController.text);
     return AlertDialog(
       title: Text(tr('add_feed')),
       content: SingleChildScrollView(
@@ -161,6 +221,7 @@ class _AddFeedDialogState extends State<AddFeedDialog> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _search(),
               decoration: InputDecoration(
                 labelText: tr('feed_query'),
@@ -175,6 +236,7 @@ class _AddFeedDialogState extends State<AddFeedDialog> {
                 ),
               ),
             ),
+            if (warning != null) _warningBox(context, warning),
             if (searching)
               Padding(
                 padding: const EdgeInsets.only(top: 12),

@@ -131,6 +131,18 @@ class AppDb {
         where: 'link = ?', whereArgs: [link]);
   }
 
+  Future<void> setReadMany(Iterable<String> links, {bool isRead = true}) async {
+    final list = links.toList();
+    if (list.isEmpty) return;
+    final batch = _db.batch();
+    final value = isRead ? 1 : 0;
+    for (final link in list) {
+      batch.update('articles', {'isRead': value},
+          where: 'link = ?', whereArgs: [link]);
+    }
+    await batch.commit(noResult: true);
+  }
+
   Future<void> setBookmarked(String link, bool value) async {
     await _db.update('articles', {'bookmarked': value ? 1 : 0},
         where: 'link = ?', whereArgs: [link]);

@@ -49,10 +49,43 @@ class SourcesScreen extends StatelessWidget {
     );
   }
 
+  Widget _domainBadge(BuildContext context, DomainWarning warning) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = warning.isHardPaywall
+        ? (dark ? const Color(0xFF531817) : const Color(0xFFFDE2E1))
+        : (dark ? const Color(0xFF3E3008) : const Color(0xFFFFF3CD));
+    final fg = warning.isHardPaywall
+        ? (dark ? const Color(0xFFFFB4AB) : const Color(0xFF8C1D18))
+        : (dark ? const Color(0xFFFFE082) : const Color(0xFF6B4800));
+    final border = warning.isHardPaywall
+        ? (dark ? const Color(0xFF8C2D2B) : const Color(0xFFE59894))
+        : (dark ? const Color(0xFF705814) : const Color(0xFFE5C97B));
+    final label =
+        warning.isHardPaywall ? tr('badge_hard_paywall') : tr('badge_pur');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: border),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: fg,
+          height: 1.25,
+        ),
+      ),
+    );
+  }
+
   Widget _subtitle(BuildContext context, FeedEntry e, SourceStats? s) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final text = theme.textTheme;
+    final warning = AppState.instance.domainWarningFor(e.url);
     final cat = e.categories.isEmpty ? null : tr('cat_${e.categories.first}');
     final catStyle = text.bodySmall!.copyWith(
       color: scheme.onSurface.withAlpha(204),
@@ -61,14 +94,31 @@ class SourcesScreen extends StatelessWidget {
 
     final Widget statusRow;
     if (e.unfiltered) {
-      statusRow = Text(
-        tr('filter_off'),
-        style: text.bodySmall!.copyWith(color: scheme.onSurface),
+      statusRow = Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            tr('filter_off'),
+            style: text.bodySmall!.copyWith(color: scheme.onSurface),
+          ),
+          if (warning != null) _domainBadge(context, warning),
+        ],
       );
     } else if (s == null || s.total == 0) {
-      statusRow = Text(
-        tr('stats_none'),
-        style: text.bodySmall!.copyWith(color: scheme.onSurface.withAlpha(185)),
+      statusRow = Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            tr('stats_none'),
+            style: text.bodySmall!
+                .copyWith(color: scheme.onSurface.withAlpha(185)),
+          ),
+          if (warning != null) _domainBadge(context, warning),
+        ],
       );
     } else {
       statusRow = Wrap(
@@ -77,6 +127,7 @@ class SourcesScreen extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           _paywallBadge(context, s.paywallPercent),
+          if (warning != null) _domainBadge(context, warning),
           Text(
             tr('stats_counts', {'f': s.free, 'p': s.paywall, 'u': s.unclear}),
             style: text.bodySmall!.copyWith(

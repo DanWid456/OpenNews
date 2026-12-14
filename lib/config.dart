@@ -3,9 +3,13 @@
 const String kRemoteFeedsUrl =
     'https://raw.githubusercontent.com/DanWid456/OpenNews/main/assets/feeds.json';
 
+/// Remote-Regeldatei für PUR-Abo-/Cookie-Paywall-Hinweise und Verlagsregeln.
+const String kRemoteRulesUrl =
+    'https://raw.githubusercontent.com/DanWid456/OpenNews/main/assets/rules.json';
+
 bool get kRemoteConfigured => !kRemoteFeedsUrl.contains('OWNER/REPO');
 
-/// Höchste Schema-Version der feeds.json, die diese App-Version versteht.
+/// Höchste Schema-Version der feeds.json / rules.json, die diese App versteht.
 const int kSupportedSchema = 1;
 
 /// Produkt-ID des Einmalkaufs in der Play Console.
@@ -37,7 +41,7 @@ const List<String> kCategoryIds = [
 const int kFreeCustomFeeds = 4;
 
 const String kAppName = 'OpenNews';
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.1.0';
 const String kPrivacyUrl =
     'https://github.com/DanWid456/OpenNews/blob/main/PRIVACY.md';
 const String kContactUrl =

@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
@@ -20,6 +24,12 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final app = AppState.instance;
   final mutedController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(app.refreshInstalledBrowsers());
+  }
 
   @override
   void dispose() {
@@ -109,8 +119,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportFeeds() async {
-    await Clipboard.setData(ClipboardData(text: app.exportOpml()));
-    _snack(tr('export_done'));
+    final opml = app.exportOpml();
+    try {
+      final bytes = Uint8List.fromList(utf8.encode(opml));
+      final file = XFile.fromData(
+        bytes,
+        mimeType: 'text/x-opml',
+        name: 'opennews-feeds.opml',
+      );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [file],
+          subject: '$kAppName Feeds (OPML)',
+        ),
+      );
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: opml));
+      _snack(tr('export_file_err'));
+    }
+  }
+
+  static double _closest(double value, List<double> options) {
+    var best = options.first;
+    var bestDist = (value - best).abs();
+    for (final o in options.skip(1)) {
+      final d = (value - o).abs();
+      if (d < bestDist) {
+        best = o;
+        bestDist = d;
+      }
+    }
+    return best;
   }
 
   // --- Pro ---
@@ -244,6 +283,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 value: app.hideVideos,
                 onChanged: app.setHideVideos,
               ),
+              SwitchListTile(
+                title: Text(tr('group_duplicates')),
+                subtitle: Text(tr('group_duplicates_sub')),
+                value: app.groupDuplicates,
+                onChanged: app.setGroupDuplicates,
+              ),
               SectionHeader(tr('sec_storage')),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -322,6 +367,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onChanged: app.setUiLanguageChoice,
                     ),
                     const SizedBox(height: 12),
+                    LabeledDropdown(
+                      label: tr('browser_label'),
+                      value: app.installedBrowsers
+                              .any((b) => b.packageName == app.browserPackage)
+                          ? app.browserPackage
+                          : '',
+                      options: {
+                        '': tr('browser_system'),
+                        for (final b in app.installedBrowsers)
+                          b.packageName: b.label,
+                      },
+                      onChanged: app.setBrowserPackage,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      tr('browser_hint'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      tr('text_size'),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: 6),
+                    SegmentedButton<double>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: 0.9, label: Text(tr('size_small'))),
+                        ButtonSegment(
+                            value: 1.0, label: Text(tr('size_normal'))),
+                        ButtonSegment(
+                            value: 1.15, label: Text(tr('size_large'))),
+                        ButtonSegment(
+                            value: 1.3, label: Text(tr('size_xlarge'))),
+                      ],
+                      selected: {
+                        _closest(app.textScale, const [0.9, 1.0, 1.15, 1.3])
+                      },
+                      onSelectionChanged: (s) => app.setTextScale(s.first),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      tr('line_spacing'),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    const SizedBox(height: 6),
+                    SegmentedButton<double>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                            value: 0.92, label: Text(tr('spacing_tight'))),
+                        ButtonSegment(
+                            value: 1.0, label: Text(tr('spacing_normal'))),
+                        ButtonSegment(
+                            value: 1.18, label: Text(tr('spacing_wide'))),
+                      ],
+                      selected: {
+                        _closest(app.lineSpacing, const [0.92, 1.0, 1.18])
+                      },
+                      onSelectionChanged: (s) => app.setLineSpacing(s.first),
+                    ),
+                    const SizedBox(height: 14),
                     SegmentedButton<ThemeMode>(
                       segments: [
                         ButtonSegment(

@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "updated": "2026-12-14",
+  "purDomains": [
+    "20min.ch",
+    "aargauerzeitung.ch",
+    "aarauer-nachrichten.ch",
+    "abc.es",
+    "abendblatt.de",
+    "abendzeitung-muenchen.de",
+    "aerotelegraph.com",
+    "aerztezeitung.de",
+    "allgaeuer-zeitung.de",
+    "allgemeine-zeitung.de",
+    "as.com",
+    "augsburger-allgemeine.de",
+    "autobild.de",
+    "badische-zeitung.de",
+    "bazonline.ch",
+    "berliner-kurier.de",
+    "berliner-zeitung.de",
+    "bernerzeitung.ch",
+    "bild.de",
+    "blick.ch",
+    "bunte.de",
+    "bz-berlin.de",
+    "chip.de",
+    "computerbild.de",
+    "corriere.it",
+    "derbund.ch",
+    "derstandard.at",
+    "derstandard.de",
+    "derwesten.de",
+    "diepresse.com",
+    "elmundo.es",
+    "elpais.com",
+    "express.de",
+    "faz.net",
+    "finanzen.net",
+    "focus.de",
+    "fr.de",
+    "gala.de",
+    "gamestar.de",
+    "gmx.at",
+    "gmx.ch",
+    "gmx.net",
+    "golem.de",
+    "haz.de",
+    "heise.de",
+    "huffingtonpost.fr",
+    "independent.co.uk",
+    "insideparadeplatz.ch",
+    "kicker.de",
+    "kleinezeitung.at",
+    "ksta.de",
+    "krone.at",
+    "kurier.at",
+    "lavanguardia.com",
+    "lefigaro.fr",
+    "lemonde.fr",
+    "leparisien.fr",
+    "lepoint.fr",
+    "lexpress.fr",
+    "liberation.fr",
+    "ln-online.de",
+    "luzernerzeitung.ch",
+    "lvz.de",
+    "marca.com",
+    "merkur.de",
+    "mirror.co.uk",
+    "mopo.de",
+    "morgenpost.de",
+    "n-tv.de",
+    "ndr.de",
+    "noz.de",
+    "nzz.ch",
+    "oe24.at",
+    "op-online.de",
+    "ouest-france.fr",
+    "pcgames.de",
+    "pcgameshardware.de",
+    "pcwelt.de",
+    "profil.at",
+    "repubblica.it",
+    "rheinpfalz.de",
+    "rnd.de",
+    "rp-online.de",
+    "rtl.de",
+    "ruhrnachrichten.de",
+    "saarbruecker-zeitung.de",
+    "salzburg24.at",
+    "sn.at",
+    "spiegel.de",
+    "sport1.de",
+    "standard.co.uk",
+    "stern.de",
+    "stuttgarter-nachrichten.de",
+    "stuttgarter-zeitung.de",
+    "sueddeutsche.de",
+    "swp.de",
+    "t-online.de",
+    "tag24.de",
+    "tagblatt.ch",
+    "tagesanzeiger.ch",
+    "tagesspiegel.de",
+    "taz.de",
+    "thesun.co.uk",
+    "transfermarkt.ch",
+    "transfermarkt.de",
+    "tz.de",
+    "volksfreund.de",
+    "wa.de",
+    "waz.de",
+    "web.de",
+    "welt.de",
+    "weser-kurier.de",
+    "wetter.com",
+    "wetteronline.de",
+    "wz.de",
+    "zeit.de"
+  ],
+  "hardPaywallDomains": [
+    "barrons.com",
+    "bilanz.ch",
+    "bloomberg.com",
+    "capital.de",
+    "economist.com",
+    "ft.com",
+    "fuw.ch",
+    "handelsblatt.com",
+    "handelszeitung.ch",
+    "ilsole24ore.com",
+    "lesechos.fr",
+    "manager-magazin.de",
+    "mediapart.fr",
+    "republik.ch",
+    "telegraph.co.uk",
+    "theathletic.com",
+    "theinformation.com",
+    "thetimes.com",
+    "weltwoche.ch",
+    "wiwo.de",
+    "woz.ch",
+    "wsj.com"
+  ],
+  "domainRules": {
+    "tagesanzeiger.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "\"isAccessibleForFree\":\"False\"", "paywall-container", "tam-paywall"]
+    },
+    "bernerzeitung.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall-container", "tam-paywall"]
+    },
+    "bazonline.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall-container", "tam-paywall"]
+    },
+    "derbund.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall-container", "tam-paywall"]
+    },
+    "nzz.ch": {
+      "urlContains": ["/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "regwall", "paywall__container"]
+    },
+    "blick.ch": {
+      "urlContains": ["/blick-plus/", "/plus/"],
+      "titlePrefixes": ["Blick+:"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "blick-plus"]
+    },
+    "aargauerzeitung.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "abo-wall", "paywall"]
+    },
+    "luzernerzeitung.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "abo-wall", "paywall"]
+    },
+    "tagblatt.ch": {
+      "urlContains": ["/abo/", "/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "abo-wall", "paywall"]
+    },
+    "spiegel.de": {
+      "titlePrefixes": ["(S+)"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "data-sara-component=\"paywall\""]
+    },
+    "zeit.de": {
+      "urlContains": ["/zeit-plus/"],
+      "titlePrefixes": ["Z+"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "gate--paywall", "zplus-badge"]
+    },
+    "faz.net": {
+      "urlContains": ["/faz-plus/"],
+      "titlePrefixes": ["F+"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall-container", "fplus"]
+    },
+    "sueddeutsche.de": {
+      "urlContains": ["/sz-plus/"],
+      "titlePrefixes": ["SZ Plus:"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "sz-paywall", "offerpage"]
+    },
+    "welt.de": {
+      "urlContains": ["/plus"],
+      "titlePrefixes": ["WELTplus:"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "c-paywall", "weltplus"]
+    },
+    "bild.de": {
+      "urlContains": ["/bild-plus/"],
+      "titlePrefixes": ["BILDplus:"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "offer-module", "bildplus"]
+    },
+    "heise.de": {
+      "urlContains": ["/plus/", "/select/"],
+      "titlePrefixes": ["heise+"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "a-article-header__plus-badge"]
+    },
+    "golem.de": {
+      "urlContains": ["/plus/"],
+      "titlePrefixes": ["Golem Plus:"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "golem-plus"]
+    },
+    "derstandard.at": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall"]
+    },
+    "diepresse.com": {
+      "urlContains": ["/premium/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "premium-paywall"]
+    },
+    "kurier.at": {
+      "urlContains": ["/plus/"],
+      "htmlContains": ["\"isAccessibleForFree\":false", "kurier-plus"]
+    },
+    "lemonde.fr": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "lmd-paywall", "Article réservé aux abonnés"]
+    },
+    "lefigaro.fr": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "fig-premium-paywall"]
+    },
+    "elpais.com": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "a_e_p"]
+    },
+    "elmundo.es": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "ue-c-article__premium"]
+    },
+    "corriere.it": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall-corriere"]
+    },
+    "repubblica.it": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall"]
+    },
+    "nytimes.com": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "gateway-content"]
+    },
+    "washingtonpost.com": {
+      "htmlContains": ["\"isAccessibleForFree\":false", "paywall"]
+    }
+  }
+}

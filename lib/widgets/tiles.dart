@@ -38,6 +38,70 @@ Future<void> shareArticle(Article a) async {
   } catch (_) {}
 }
 
+Future<void> showBundledSources(
+    BuildContext context, Article primary, List<Article> duplicates) async {
+  final app = AppState.instance;
+  final theme = Theme.of(context);
+  final all = [primary, ...duplicates];
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheet).height * 0.65,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Text(
+                tr('bundled_title'),
+                style: theme.textTheme.titleMedium!
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const Divider(),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: all.length,
+                separatorBuilder: (_, __) => const Divider(),
+                itemBuilder: (_, i) {
+                  final a = all[i];
+                  return ListTile(
+                    title: Text(
+                      a.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge!
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                        '${app.sourceLabel(a)} · ${timeAgo(a.published)}'),
+                    trailing: a.isRead ? const ReadMark() : null,
+                    onTap: () {
+                      Navigator.pop(sheet);
+                      openArticle(context, a);
+                    },
+                    onLongPress: () {
+                      Navigator.pop(sheet);
+                      showArticleMenu(context, a);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 Future<void> showArticleMenu(BuildContext context, Article a) async {
   final app = AppState.instance;
   final messenger = ScaffoldMessenger.of(context);
@@ -78,14 +142,14 @@ Future<void> showArticleMenu(BuildContext context, Article a) async {
           // Nur sinnvoll, wenn ein Tipp die Leseansicht öffnet.
           if (a.hasFullText)
             ListTile(
-            leading: const Icon(Icons.open_in_browser),
-            title: Text(tr('menu_open')),
-            onTap: () {
-              Navigator.pop(sheet);
-              app.markRead(a);
-              app.openInBrowser(a.link);
-            },
-          ),
+              leading: const Icon(Icons.open_in_browser),
+              title: Text(tr('menu_open')),
+              onTap: () {
+                Navigator.pop(sheet);
+                app.markRead(a);
+                app.openInBrowser(a.link);
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.visibility_off_outlined),
             title: Text(tr('menu_report')),
@@ -113,6 +177,63 @@ class ReadMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Icon(Icons.check_circle,
         size: 18, color: kReadGreen, semanticLabel: tr('read'));
+  }
+}
+
+/// Chip für gebündelte Agentur-Duplikate anderer Quellen.
+class _BundleChip extends StatelessWidget {
+  final Article primary;
+  final List<Article> duplicates;
+  const _BundleChip(this.primary, this.duplicates);
+
+  @override
+  Widget build(BuildContext context) {
+    if (duplicates.isEmpty) return const SizedBox.shrink();
+    final app = AppState.instance;
+    final scheme = Theme.of(context).colorScheme;
+    final n = duplicates.length;
+    final label = n == 1
+        ? tr('more_sources_one')
+        : tr('more_sources_many', {'n': n});
+    final names = duplicates
+        .map(app.sourceLabel)
+        .toSet()
+        .take(2)
+        .join(', ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => showBundledSources(context, primary, duplicates),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: scheme.secondaryContainer.withAlpha(180),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.layers_outlined,
+                  size: 14, color: scheme.onSecondaryContainer),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  names.isEmpty ? label : '$label · $names',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -202,11 +323,13 @@ TextStyle _titleStyle(BuildContext context, TextStyle base) => base.copyWith(
 /// Ansicht 1: nur Titel, sehr dicht.
 class CompactTile extends StatelessWidget {
   final Article article;
-  const CompactTile(this.article, {super.key});
+  final List<Article> duplicates;
+  const CompactTile(this.article, {this.duplicates = const [], super.key});
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final app = AppState.instance;
     return InkWell(
       onTap: () => openArticle(context, article),
       onLongPress: () => showArticleMenu(context, article),
@@ -218,10 +341,14 @@ class CompactTile extends StatelessWidget {
             Text(article.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: _titleStyle(context,
-                    text.bodyLarge!.copyWith(fontSize: 15, height: 1.33))),
+                style: _titleStyle(
+                    context,
+                    text.bodyLarge!.copyWith(
+                        fontSize: 15 * app.textScale,
+                        height: 1.33 * app.lineSpacing))),
             const SizedBox(height: 4),
             _Meta(article),
+            _BundleChip(article, duplicates),
           ],
         ),
       ),
@@ -232,41 +359,50 @@ class CompactTile extends StatelessWidget {
 /// Ansicht 2: Vorschaubild vorne, Titel und Quelle daneben.
 class MagazineTile extends StatelessWidget {
   final Article article;
-  const MagazineTile(this.article, {super.key});
+  final List<Article> duplicates;
+  const MagazineTile(this.article, {this.duplicates = const [], super.key});
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final app = AppState.instance;
     return InkWell(
       onTap: () => openArticle(context, article),
       onLongPress: () => showArticleMenu(context, article),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Thumb(article.imageUrl, width: 88, height: 88, radius: 8),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 88),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(article.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: _titleStyle(
-                            context,
-                            text.bodyLarge!
-                                .copyWith(fontSize: 16, height: 1.31))),
-                    const SizedBox(height: 6),
-                    _Meta(article, showCategory: false),
-                  ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Thumb(article.imageUrl, width: 88, height: 88, radius: 8),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 88),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(article.title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: _titleStyle(
+                                context,
+                                text.bodyLarge!.copyWith(
+                                    fontSize: 16 * app.textScale,
+                                    height: 1.31 * app.lineSpacing))),
+                        const SizedBox(height: 6),
+                        _Meta(article, showCategory: false),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
+            _BundleChip(article, duplicates),
           ],
         ),
       ),
@@ -277,7 +413,8 @@ class MagazineTile extends StatelessWidget {
 /// Ansicht 3: grosszügige Karte mit grossem Bild und Anriss.
 class CardTile extends StatelessWidget {
   final Article article;
-  const CardTile(this.article, {super.key});
+  final List<Article> duplicates;
+  const CardTile(this.article, {this.duplicates = const [], super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -306,16 +443,22 @@ class CardTile extends StatelessWidget {
                     _Meta(article, showRead: false),
                     const SizedBox(height: 6),
                     Text(article.title,
-                        style: _titleStyle(context,
-                            text.titleLarge!.copyWith(fontSize: 20))),
+                        style: _titleStyle(
+                            context,
+                            text.titleLarge!.copyWith(
+                                fontSize: 20 * app.textScale,
+                                height: 1.25 * app.lineSpacing))),
                     if (article.summary.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(article.summary,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium!.copyWith(
+                              fontSize: 14 * app.textScale,
+                              height: 1.42 * app.lineSpacing,
                               color: theme.colorScheme.onSurfaceVariant)),
                     ],
+                    _BundleChip(article, duplicates),
                   ],
                 ),
               ),
@@ -357,13 +500,14 @@ class CardTile extends StatelessWidget {
 
 /// Baut die Kachel passend zur gewählten Ansicht (0 kompakt, 1 Magazin,
 /// 2 Karten).
-Widget articleTile(Article a, int viewMode) {
+Widget articleTile(Article a, int viewMode,
+    {List<Article> duplicates = const []}) {
   switch (viewMode) {
     case 0:
-      return CompactTile(a, key: ValueKey(a.link));
+      return CompactTile(a, duplicates: duplicates, key: ValueKey(a.link));
     case 2:
-      return CardTile(a, key: ValueKey(a.link));
+      return CardTile(a, duplicates: duplicates, key: ValueKey(a.link));
     default:
-      return MagazineTile(a, key: ValueKey(a.link));
+      return MagazineTile(a, duplicates: duplicates, key: ValueKey(a.link));
   }
 }

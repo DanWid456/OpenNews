@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'services/browser.dart';
 import 'services/db.dart';
 import 'services/feed_search.dart';
 import 'services/net.dart';
@@ -29,6 +30,8 @@ class AppState extends ChangeNotifier {
   final ProService pro = ProService();
 
   FeedCatalog catalog = FeedCatalog.empty();
+  DomainRuleSet domainRules = DomainRuleSet.empty();
+  List<BrowserOption> installedBrowsers = const [];
   List<CustomFeed> customFeeds = [];
   List<Article> _articles = [];
   List<Article> bookmarks = [];
@@ -78,6 +81,18 @@ class AppState extends ChangeNotifier {
   int get viewMode => _prefs.getInt('viewMode') ?? 1;
   bool get deepCheck => _prefs.getBool('deepCheck') ?? true;
   bool get hideVideos => _prefs.getBool('hideVideos') ?? false;
+  bool get unreadOnly => _prefs.getBool('unreadOnly') ?? false;
+  bool get groupDuplicates => _prefs.getBool('groupDuplicates') ?? true;
+
+  /// Paketname eines gewählten Browsers (leer = System-Standard).
+  String get browserPackage => _prefs.getString('browserPackage') ?? '';
+
+  /// Skalierung der Schriftgrösse im Feed und in der Leseansicht.
+  double get textScale => (_prefs.getDouble('textScale') ?? 1.0).clamp(0.85, 1.35);
+
+  /// Multiplikator für den Zeilenabstand im Feed und in der Leseansicht.
+  double get lineSpacing =>
+      (_prefs.getDouble('lineSpacing') ?? 1.0).clamp(0.9, 1.3);
 
   /// So viele Tage bleiben Artikel gespeichert (Gemerkte unbegrenzt).
   int get keepDays => _prefs.getInt('keepDays') ?? 30;
@@ -103,6 +118,7 @@ class AppState extends ChangeNotifier {
     _applyUiLanguage();
     await db.open();
     await _loadCatalog();
+    await _loadDomainRules();
     await _loadCustomFeeds();
     _loadOverrides();
     if (!onboarded) {
@@ -112,12 +128,18 @@ class AppState extends ChangeNotifier {
     }
     pro.addListener(notifyListeners);
     unawaited(pro.init(_prefs));
+    unawaited(refreshInstalledBrowsers());
     await _reload(notify: false);
     await _initWidgetLaunch();
     if (onboarded) {
       unawaited(refresh());
       unawaited(syncCatalog());
     }
+  }
+
+  Future<void> refreshInstalledBrowsers() async {
+    installedBrowsers = await listInstalledBrowsers();
+    notifyListeners();
   }
 
   // --- Homescreen-Widget ---
@@ -218,11 +240,59 @@ class AppState extends ChangeNotifier {
     _entryByUrl = null;
   }
 
-  /// Holt eine neuere feeds.json von GitHub. Gibt eine Statusmeldung zurück.
+  Future<void> _loadDomainRules() async {
+    DomainRuleSet? bundled;
+    try {
+      bundled =
+          DomainRuleSet.parse(await rootBundle.loadString('assets/rules.json'));
+    } catch (_) {}
+    DomainRuleSet? stored;
+    try {
+      final text = await db.kvGet('rules_json');
+      if (text != null) stored = DomainRuleSet.parse(text);
+    } catch (_) {}
+    if (stored != null &&
+        stored.schemaVersion <= kSupportedSchema &&
+        (bundled == null || stored.version > bundled.version)) {
+      domainRules = stored;
+    } else {
+      domainRules = bundled ?? DomainRuleSet.empty();
+    }
+  }
+
+  Future<bool> _syncDomainRules() async {
+    final res = await fetchUrl(kRemoteRulesUrl, maxBytes: 2000000);
+    if (res == null || res.status != 200) return false;
+    try {
+      final text = decodeBody(res.bytes);
+      final remote = DomainRuleSet.parse(text);
+      if (remote.schemaVersion > kSupportedSchema) return false;
+      if (remote.version <= domainRules.version) return false;
+      await db.kvSet('rules_json', text);
+      domainRules = remote;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Hinweis zu einer Website (PUR-Abo / harte Paywall) aus `rules.json`.
+  DomainWarning? domainWarningFor(String urlOrInput) =>
+      domainRules.warningFor(urlOrInput);
+
+  /// Holt eine neuere feeds.json und rules.json von GitHub. Gibt eine
+  /// Statusmeldung zurück.
   Future<String> syncCatalog() async {
     if (!kRemoteConfigured) return tr('sync_off');
+    final rulesUpdated = await _syncDomainRules();
     final res = await fetchUrl(kRemoteFeedsUrl, maxBytes: 2000000);
-    if (res == null || res.status != 200) return tr('sync_unreachable');
+    if (res == null || res.status != 200) {
+      if (rulesUpdated) {
+        notifyListeners();
+        return tr('sync_rules_updated', {'v': domainRules.version});
+      }
+      return tr('sync_unreachable');
+    }
     try {
       final text = decodeBody(res.bytes);
       final remote = FeedCatalog.parse(text);
@@ -230,6 +300,10 @@ class AppState extends ChangeNotifier {
         return tr('sync_needs_update');
       }
       if (remote.version <= catalog.version) {
+        if (rulesUpdated) {
+          notifyListeners();
+          return tr('sync_rules_updated', {'v': domainRules.version});
+        }
         return tr('sync_current', {'v': catalog.version});
       }
       await db.kvSet('feeds_json', text);
@@ -238,6 +312,10 @@ class AppState extends ChangeNotifier {
       unawaited(refresh());
       return tr('sync_updated', {'v': remote.version});
     } catch (_) {
+      if (rulesUpdated) {
+        notifyListeners();
+        return tr('sync_rules_updated', {'v': domainRules.version});
+      }
       return tr('sync_invalid');
     }
   }
@@ -372,12 +450,13 @@ class AppState extends ChangeNotifier {
   /// Filtert [source] nach Quellen, Interessen, Prüfstatus, stummen Wörtern
   /// und entfernt Doppelte (gleicher Link oder gleicher Titel).
   List<Article> _visible(List<Article> source,
-      {String? category, String query = ''}) {
+      {String? category, String query = '', bool onlyUnread = false}) {
     final wanted = interests.toSet();
     final muted = mutedWords.map((w) => w.toLowerCase()).toList();
     final seen = <String>{};
     final out = <Article>[];
     for (final a in source) {
+      if (onlyUnread && a.isRead) continue;
       final active = _activeEntriesOf(a);
       if (active.isEmpty || !_statusVisible(a)) continue;
       if (hideVideos && a.isVideo) continue;
@@ -401,11 +480,125 @@ class AppState extends ChangeNotifier {
     return out;
   }
 
+  static const _stopWords = <String>{
+    // Deutsch
+    'aber', 'alle', 'allem', 'allen', 'aller', 'alles', 'also', 'auch', 'beim',
+    'bereits', 'damit', 'dann', 'dass', 'dein', 'deine', 'demnach', 'denn',
+    'deren', 'derzeit', 'deshalb', 'diese', 'diesem', 'diesen', 'dieser',
+    'dieses', 'doch', 'dort', 'durch', 'eben', 'eigentlich', 'eine', 'einem',
+    'einen', 'einer', 'eines', 'einige', 'etwa', 'etwas', 'gegen', 'geht',
+    'gibt', 'habe', 'haben', 'hatte', 'hatten', 'heute', 'hier', 'hinter',
+    'ihre', 'ihrem', 'ihren', 'ihrer', 'immer', 'jahr', 'jahre', 'jahren',
+    'jetzt', 'kann', 'kein', 'keine', 'keinen', 'kommt', 'können', 'könnte',
+    'lassen', 'laut', 'macht', 'mehr', 'mein', 'meine', 'muss', 'müssen',
+    'nach', 'neue', 'neuen', 'neuer', 'neues', 'nicht', 'nichts', 'noch',
+    'oder', 'ohne', 'sagt', 'schon', 'sehr', 'sein', 'seine', 'seinem',
+    'seinen', 'seiner', 'seit', 'sich', 'sind', 'sogar', 'soll', 'sollen',
+    'sollte', 'sondern', 'sowie', 'statt', 'steht', 'trotz', 'über', 'unter',
+    'viele', 'vielen', 'vom', 'wann', 'waren', 'warum', 'weder', 'wegen',
+    'weil', 'weit', 'weiter', 'weitere', 'welche', 'wenn', 'werde', 'werden',
+    'wieder', 'will', 'wird', 'wirklich', 'wofür', 'wollen', 'wollte',
+    'worden', 'wurde', 'wurden', 'wäre', 'zwar', 'zwischen',
+    // Englisch
+    'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
+    'between', 'both', 'could', 'does', 'down', 'during', 'each', 'first',
+    'from', 'have', 'here', 'into', 'just', 'like', 'make', 'more', 'most',
+    'much', 'must', 'news', 'next', 'only', 'other', 'over', 'said', 'same',
+    'says', 'should', 'some', 'such', 'than', 'that', 'their', 'them', 'then',
+    'there', 'these', 'they', 'this', 'those', 'through', 'under', 'very',
+    'want', 'were', 'what', 'when', 'where', 'which', 'while', 'will', 'with',
+    'would', 'year', 'years', 'your',
+    // Französisch / Italienisch / Spanisch
+    'avec', 'cette', 'comme', 'dans', 'mais', 'nous', 'plus', 'pour', 'sans',
+    'sont', 'tout', 'tous', 'vous', 'anche', 'come', 'dalla', 'delle', 'degli',
+    'dopo', 'nella', 'oggi', 'pero', 'para', 'por', 'questo', 'questa',
+    'sobre', 'sono', 'todo', 'todos', 'entre',
+  };
+
+  Set<String> _dupKeywords(String title) => title
+      .toLowerCase()
+      .split(_nonWord)
+      .where((w) => w.length >= 4 && !_stopWords.contains(w))
+      .toSet();
+
+  bool _isDuplicate(
+      Article a, Set<String> kwA, Article b, Set<String> kwB) {
+    if ((a.published.difference(b.published)).abs().inHours > 24) return false;
+    if (kwA.length < 2 || kwB.length < 2) return false;
+    var shared = 0;
+    for (final w in kwA) {
+      if (kwB.contains(w)) shared++;
+    }
+    if (shared < 2) return false;
+    final minLen = kwA.length < kwB.length ? kwA.length : kwB.length;
+    final unionLen = kwA.length + kwB.length - shared;
+    final jaccard = shared / unionLen;
+    if (shared >= 3 && (jaccard >= 0.45 || shared / minLen >= 0.65)) {
+      return true;
+    }
+    if (minLen == 2 &&
+        shared == 2 &&
+        kwA.every((w) => w.length >= 5) &&
+        kwB.every((w) => w.length >= 5)) {
+      return true;
+    }
+    return false;
+  }
+
+  List<FeedItem> _bundleDuplicates(List<Article> list) {
+    if (!groupDuplicates || list.length < 2) {
+      return [for (final a in list) FeedItem(a)];
+    }
+    final primaries = <Article>[];
+    final primaryKw = <Set<String>>[];
+    final extras = <List<Article>>[];
+    for (final a in list) {
+      final kw = _dupKeywords(a.title);
+      var matchedIndex = -1;
+      for (var i = 0; i < primaries.length; i++) {
+        if (_isDuplicate(primaries[i], primaryKw[i], a, kw)) {
+          matchedIndex = i;
+          break;
+        }
+      }
+      if (matchedIndex >= 0) {
+        extras[matchedIndex].add(a);
+      } else {
+        primaries.add(a);
+        primaryKw.add(kw);
+        extras.add(<Article>[]);
+      }
+    }
+    return [
+      for (var i = 0; i < primaries.length; i++)
+        FeedItem(primaries[i], extras[i]),
+    ];
+  }
+
   List<Article> get feed => _visible(
         dayOffset == 0 ? _articles : _dayArticles,
         category: selectedCategory,
         query: search.trim().toLowerCase(),
+        onlyUnread: unreadOnly,
       );
+
+  List<FeedItem> get feedItems => _bundleDuplicates(feed);
+
+  /// Anzahl ungelesener Artikel in der aktuellen Ansicht (unabhängig vom
+  /// Filter «Nur Ungelesene»).
+  int get unreadFeedCount {
+    final all = _visible(
+      dayOffset == 0 ? _articles : _dayArticles,
+      category: selectedCategory,
+      query: search.trim().toLowerCase(),
+      onlyUnread: false,
+    );
+    var count = 0;
+    for (final a in all) {
+      if (!a.isRead) count++;
+    }
+    return count;
+  }
 
   /// Mitternacht des Tages, der [offset] Tage zurückliegt.
   DateTime dayOf(int offset) {
@@ -543,7 +736,9 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       return false;
     }
-    final rules = catalog.generic.merge(e.source.rules);
+    final baseRules = catalog.generic
+        .merge(e.source.rules)
+        .merge(domainRules.rulesForUrl(e.url));
     final now = DateTime.now();
     final list = <Article>[];
     for (final it in parsed.items.take(40)) {
@@ -554,9 +749,15 @@ class AppState extends ChangeNotifier {
       var status = PaywallStatus.unchecked;
       if (e.unfiltered || e.source.paywallFree) {
         status = PaywallStatus.free;
-      } else if (matchesRules(
-          link: it.link, title: it.title, summary: it.summary, rules: rules)) {
-        status = PaywallStatus.paywall;
+      } else {
+        final itemRules = baseRules.merge(domainRules.rulesForUrl(it.link));
+        if (matchesRules(
+            link: it.link,
+            title: it.title,
+            summary: it.summary,
+            rules: itemRules)) {
+          status = PaywallStatus.paywall;
+        }
       }
       var published = it.published ?? now;
       if (published.isAfter(now)) published = now;
@@ -593,6 +794,7 @@ class AppState extends ChangeNotifier {
       final patterns = [
         ...catalog.generic.htmlContains,
         ...?sourceById[a.sourceId]?.rules.htmlContains,
+        ...domainRules.rulesForUrl(a.link).htmlContains,
       ];
       final result = await checkArticle(a.link, patterns);
       if (result != null) {
@@ -611,6 +813,25 @@ class AppState extends ChangeNotifier {
   Future<void> markRead(Article a) async {
     if (a.isRead) return;
     await db.setRead(a.link);
+    await _reload();
+  }
+
+  /// Markiert alle aktuell sichtbaren, noch ungelesenen Artikel als gelesen
+  /// und gibt deren Links zurück (für «Rückgängig»).
+  Future<List<String>> markFeedRead() async {
+    final links = <String>[
+      for (final a in feed)
+        if (!a.isRead) a.link,
+    ];
+    if (links.isEmpty) return const [];
+    await db.setReadMany(links, isRead: true);
+    await _reload();
+    return links;
+  }
+
+  Future<void> restoreUnread(List<String> links) async {
+    if (links.isEmpty) return;
+    await db.setReadMany(links, isRead: false);
     await _reload();
   }
 
@@ -634,6 +855,11 @@ class AppState extends ChangeNotifier {
   Future<void> openInBrowser(String link) async {
     final uri = Uri.tryParse(link);
     if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
+    final pkg = browserPackage;
+    if (pkg.isNotEmpty) {
+      final opened = await openInSpecificBrowser(link, pkg);
+      if (opened) return;
+    }
     try {
       await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
     } catch (_) {
@@ -689,6 +915,31 @@ class AppState extends ChangeNotifier {
     await _prefs.setBool('hideVideos', value);
     notifyListeners();
     unawaited(_updateWidget());
+  }
+
+  Future<void> setUnreadOnly(bool value) async {
+    await _prefs.setBool('unreadOnly', value);
+    notifyListeners();
+  }
+
+  Future<void> setGroupDuplicates(bool value) async {
+    await _prefs.setBool('groupDuplicates', value);
+    notifyListeners();
+  }
+
+  Future<void> setBrowserPackage(String pkg) async {
+    await _prefs.setString('browserPackage', pkg);
+    notifyListeners();
+  }
+
+  Future<void> setTextScale(double value) async {
+    await _prefs.setDouble('textScale', value.clamp(0.85, 1.35));
+    notifyListeners();
+  }
+
+  Future<void> setLineSpacing(double value) async {
+    await _prefs.setDouble('lineSpacing', value.clamp(0.9, 1.3));
+    notifyListeners();
   }
 
   Future<void> setDeepCheck(bool value) async {

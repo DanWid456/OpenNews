@@ -209,6 +209,53 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
+  Future<void> _markAllRead() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final marked = await app.markFeedRead();
+    if (!mounted || marked.isEmpty) return;
+    messenger.clearSnackBars();
+    messenger.showSnackBar(SnackBar(
+      content: Text(tr('marked_all_read', {'n': marked.length})),
+      action: SnackBarAction(
+        label: tr('undo'),
+        onPressed: () => app.restoreUnread(marked),
+      ),
+    ));
+  }
+
+  Widget _filterBar(int unreadCount) {
+    final scheme = Theme.of(context).colorScheme;
+    final unreadLabel = unreadCount > 0
+        ? tr('unread_count', {'n': unreadCount})
+        : tr('unread_only');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+      child: Row(
+        children: [
+          FilterChip(
+            label: Text(unreadLabel),
+            selected: app.unreadOnly,
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            onSelected: app.setUnreadOnly,
+          ),
+          const Spacer(),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              foregroundColor: unreadCount > 0
+                  ? scheme.primary
+                  : scheme.onSurfaceVariant,
+            ),
+            onPressed: unreadCount > 0 ? _markAllRead : null,
+            icon: const Icon(Icons.done_all, size: 18),
+            label: Text(tr('mark_all_read')),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -216,7 +263,8 @@ class _FeedScreenState extends State<FeedScreen> {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) {
-        final items = app.feed;
+        final items = app.feedItems;
+        final unreadCount = app.unreadFeedCount;
         final busy = app.refreshing;
         final hidden = app.hiddenCount;
         return SafeArea(
@@ -273,6 +321,8 @@ class _FeedScreenState extends State<FeedScreen> {
                 ),
               _tabs(),
               const Divider(),
+              _filterBar(unreadCount),
+              const Divider(),
               if (busy)
                 LinearProgressIndicator(
                   minHeight: 2,
@@ -289,15 +339,20 @@ class _FeedScreenState extends State<FeedScreen> {
                           padding: const EdgeInsets.all(32),
                           children: [
                             const SizedBox(height: 80),
-                            Icon(Icons.article_outlined,
+                            Icon(
+                                app.unreadOnly
+                                    ? Icons.check_circle_outline
+                                    : Icons.article_outlined,
                                 size: 48,
                                 color: theme.colorScheme.onSurfaceVariant),
                             const SizedBox(height: 16),
                             Text(
-                              app.dayOffset > 0
-                                  ? tr('day_empty')
-                                  : (app.lastError ??
-                                      (busy ? tr('loading') : tr('empty'))),
+                              app.unreadOnly
+                                  ? tr('unread_empty')
+                                  : (app.dayOffset > 0
+                                      ? tr('day_empty')
+                                      : (app.lastError ??
+                                          (busy ? tr('loading') : tr('empty')))),
                               textAlign: TextAlign.center,
                               style: text.bodyLarge,
                             ),
@@ -311,8 +366,11 @@ class _FeedScreenState extends State<FeedScreen> {
                           separatorBuilder: (_, __) => app.viewMode == 2
                               ? const SizedBox.shrink()
                               : const Divider(),
-                          itemBuilder: (_, i) =>
-                              articleTile(items[i], app.viewMode),
+                          itemBuilder: (_, i) => articleTile(
+                            items[i].primary,
+                            app.viewMode,
+                            duplicates: items[i].duplicates,
+                          ),
                         ),
                 ),
               ),

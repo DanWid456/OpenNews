@@ -198,6 +198,43 @@ const Map<String, String> _de = {
   'email_copied': 'E-Mail-Adresse in die Zwischenablage kopiert.',
   'pro_pending':
       'Zahlung ausstehend – Pro wird automatisch aktiviert, sobald Google Play den Kauf abschliesst.',
+  'browser_label': 'Browser für Artikel',
+  'browser_system': 'System-Standard',
+  'browser_hint':
+      'Wähle einen eigenen Browser nur für OpenNews (z. B. Brave oder Firefox gegen Cookie-Banner).',
+  'warn_pur_title': 'Hinweis: PUR-Abo / Cookie-Paywall',
+  'warn_pur_body':
+      '{d} verlangt meist eine Tracking-Zustimmung oder ein kostenpflichtiges Abo. Du kannst die Quelle trotzdem hinzufügen.',
+  'warn_hard_title': 'Hinweis: Harte Bezahlschranke',
+  'warn_hard_body':
+      'Fast alle Beiträge von {d} liegen hinter einer Bezahlschranke – im Feed erscheinen eventuell nur wenige oder keine Artikel.',
+  'badge_pur': 'PUR-Abo',
+  'badge_hard_paywall': 'Paywall',
+  'sync_rules_updated': 'Filterregeln auf Version {v} aktualisiert.',
+  'unread_only': 'Ungelesen',
+  'unread_count': 'Ungelesen ({n})',
+  'mark_all_read': 'Alle gelesen',
+  'marked_all_read': '{n} Artikel als gelesen markiert.',
+  'unread_empty':
+      'Alles gelesen! Schalte «Ungelesen» aus, um gelesene Artikel zu sehen.',
+  'group_duplicates': 'Doppelte Meldungen bündeln',
+  'group_duplicates_sub':
+      'Ähnliche Agenturmeldungen verschiedener Quellen zusammenfassen.',
+  'more_sources_one': '+ 1 weitere Quelle',
+  'more_sources_many': '+ {n} weitere Quellen',
+  'bundled_title': 'Weitere Quellen zu dieser Meldung',
+  'export_file_err':
+      'Teilen nicht möglich – OPML wurde stattdessen in die Zwischenablage kopiert.',
+  'text_size': 'Schriftgrösse',
+  'size_small': 'Klein',
+  'size_normal': 'Normal',
+  'size_large': 'Gross',
+  'size_xlarge': 'Sehr gross',
+  'line_spacing': 'Zeilenabstand',
+  'spacing_tight': 'Kompakt',
+  'spacing_normal': 'Normal',
+  'spacing_wide': 'Grosszügig',
+  'reader_typography': 'Schrift & Abstand',
 };
 
 const Map<String, String> _fr = {
@@ -374,6 +411,43 @@ const Map<String, String> _fr = {
   'email_copied': 'Adresse e-mail copiée dans le presse-papiers.',
   'pro_pending':
       'Paiement en attente – Pro sera activé automatiquement dès confirmation par Google Play.',
+  'browser_label': 'Navigateur pour les articles',
+  'browser_system': 'Par défaut du système',
+  'browser_hint':
+      'Choisissez un navigateur dédié à OpenNews (par ex. Brave ou Firefox contre les bandeaux cookies).',
+  'warn_pur_title': 'Info : mur de cookies / abonnement',
+  'warn_pur_body':
+      '{d} demande généralement d\'accepter le suivi ou de souscrire un abonnement. Vous pouvez tout de même ajouter cette source.',
+  'warn_hard_title': 'Info : paywall strict',
+  'warn_hard_body':
+      'La quasi-totalité des articles de {d} sont payants – peu ou pas d\'articles risquent d\'apparaître.',
+  'badge_pur': 'Cookie-wall',
+  'badge_hard_paywall': 'Paywall',
+  'sync_rules_updated': 'Règles de filtrage mises à jour (version {v}).',
+  'unread_only': 'Non lus',
+  'unread_count': 'Non lus ({n})',
+  'mark_all_read': 'Tout marquer lu',
+  'marked_all_read': '{n} articles marqués comme lus.',
+  'unread_empty':
+      'Tout est lu ! Désactivez « Non lus » pour revoir les articles lus.',
+  'group_duplicates': 'Regrouper les doublons',
+  'group_duplicates_sub':
+      'Rassembler les dépêches similaires publiées par plusieurs sources.',
+  'more_sources_one': '+ 1 autre source',
+  'more_sources_many': '+ {n} autres sources',
+  'bundled_title': 'Autres sources sur ce sujet',
+  'export_file_err':
+      'Partage impossible – l\'OPML a été copié dans le presse-papiers.',
+  'text_size': 'Taille du texte',
+  'size_small': 'Petit',
+  'size_normal': 'Normal',
+  'size_large': 'Grand',
+  'size_xlarge': 'Très grand',
+  'line_spacing': 'Interligne',
+  'spacing_tight': 'Compact',
+  'spacing_normal': 'Normal',
+  'spacing_wide': 'Large',
+  'reader_typography': 'Texte et interligne',
 };
 
 const Map<String, String> _it = {
@@ -546,6 +620,43 @@ const Map<String, String> _it = {
   'email_copied': 'Indirizzo e-mail copiato negli appunti.',
   'pro_pending':
       'Pagamento in sospeso – Pro si attiverà automaticamente al termine della conferma su Google Play.',
+  'browser_label': 'Browser per gli articoli',
+  'browser_system': 'Predefinito di sistema',
+  'browser_hint':
+      'Scegli un browser dedicato solo a OpenNews (es. Brave o Firefox contro i banner dei cookie).',
+  'warn_pur_title': 'Avviso: Cookie-wall / abbonamento',
+  'warn_pur_body':
+      '{d} richiede di solito il consenso al tracciamento o un abbonamento a pagamento. Puoi comunque aggiungere questa fonte.',
+  'warn_hard_title': 'Avviso: Paywall rigido',
+  'warn_hard_body':
+      'Quasi tutti gli articoli di {d} sono a pagamento: nel feed potrebbero apparire pochi o nessun articolo.',
+  'badge_pur': 'Cookie-wall',
+  'badge_hard_paywall': 'Paywall',
+  'sync_rules_updated': 'Regole di filtro aggiornate alla versione {v}.',
+  'unread_only': 'Non letti',
+  'unread_count': 'Non letti ({n})',
+  'mark_all_read': 'Segna tutti letti',
+  'marked_all_read': '{n} articoli segnati come letti.',
+  'unread_empty':
+      'Tutto letto! Disattiva «Non letti» per mostrare gli articoli già letti.',
+  'group_duplicates': 'Raggruppa duplicati',
+  'group_duplicates_sub':
+      'Unisci le notizie d\'agenzia simili pubblicate da più fonti.',
+  'more_sources_one': '+ 1 altra fonte',
+  'more_sources_many': '+ {n} altre fonti',
+  'bundled_title': 'Altre fonti su questa notizia',
+  'export_file_err':
+      'Condivisione non riuscita: OPML copiato negli appunti.',
+  'text_size': 'Dimensione testo',
+  'size_small': 'Piccolo',
+  'size_normal': 'Normale',
+  'size_large': 'Grande',
+  'size_xlarge': 'Molto grande',
+  'line_spacing': 'Interlinea',
+  'spacing_tight': 'Compatta',
+  'spacing_normal': 'Normale',
+  'spacing_wide': 'Ampia',
+  'reader_typography': 'Testo e spaziatura',
 };
 
 const Map<String, String> _en = {
@@ -715,6 +826,43 @@ const Map<String, String> _en = {
   'email_copied': 'Email address copied to the clipboard.',
   'pro_pending':
       'Payment pending – Pro will activate automatically once Google Play completes the purchase.',
+  'browser_label': 'Browser for articles',
+  'browser_system': 'System default',
+  'browser_hint':
+      'Pick a dedicated browser for OpenNews only (e.g. Brave or Firefox to block cookie banners).',
+  'warn_pur_title': 'Note: Cookie paywall / Pay-or-OK',
+  'warn_pur_body':
+      '{d} typically requires tracking consent or a paid subscription. You can still add this source if you like.',
+  'warn_hard_title': 'Note: Hard paywall',
+  'warn_hard_body':
+      'Almost all articles on {d} are behind a paywall – few or no articles may appear in your feed.',
+  'badge_pur': 'Cookie wall',
+  'badge_hard_paywall': 'Paywall',
+  'sync_rules_updated': 'Filter rules updated to version {v}.',
+  'unread_only': 'Unread',
+  'unread_count': 'Unread ({n})',
+  'mark_all_read': 'Mark all read',
+  'marked_all_read': 'Marked {n} articles as read.',
+  'unread_empty':
+      'All caught up! Turn off "Unread" to see articles you already read.',
+  'group_duplicates': 'Group duplicate stories',
+  'group_duplicates_sub':
+      'Bundle similar wire stories reported by multiple sources.',
+  'more_sources_one': '+ 1 more source',
+  'more_sources_many': '+ {n} more sources',
+  'bundled_title': 'More sources covering this story',
+  'export_file_err':
+      'Could not share file – OPML was copied to the clipboard instead.',
+  'text_size': 'Text size',
+  'size_small': 'Small',
+  'size_normal': 'Normal',
+  'size_large': 'Large',
+  'size_xlarge': 'Extra large',
+  'line_spacing': 'Line spacing',
+  'spacing_tight': 'Compact',
+  'spacing_normal': 'Normal',
+  'spacing_wide': 'Relaxed',
+  'reader_typography': 'Text & spacing',
 };
 
 const Map<String, String> _es = {
@@ -875,4 +1023,41 @@ const Map<String, String> _es = {
   'email_copied': 'Dirección de correo copiada al portapapeles.',
   'pro_pending':
       'Pago pendiente: Pro se activará automáticamente cuando Google Play complete la compra.',
+  'browser_label': 'Navegador para artículos',
+  'browser_system': 'Predeterminado del sistema',
+  'browser_hint':
+      'Elige un navegador solo para OpenNews (p. ej. Brave o Firefox contra avisos de cookies).',
+  'warn_pur_title': 'Aviso: muro de cookies / suscripción',
+  'warn_pur_body':
+      '{d} suele exigir aceptar el rastreo o pagar una suscripción. Aun así puedes añadir esta fuente.',
+  'warn_hard_title': 'Aviso: muro de pago estricto',
+  'warn_hard_body':
+      'Casi todos los artículos de {d} son de pago: es posible que aparezcan pocos o ninguno en tu feed.',
+  'badge_pur': 'Muro cookies',
+  'badge_hard_paywall': 'Paywall',
+  'sync_rules_updated': 'Reglas de filtro actualizadas a la versión {v}.',
+  'unread_only': 'No leídos',
+  'unread_count': 'No leídos ({n})',
+  'mark_all_read': 'Marcar todo leído',
+  'marked_all_read': '{n} artículos marcados como leídos.',
+  'unread_empty':
+      '¡Todo leído! Desactiva «No leídos» para ver los artículos ya leídos.',
+  'group_duplicates': 'Agrupar duplicados',
+  'group_duplicates_sub':
+      'Reunir noticias de agencia similares publicadas por varias fuentes.',
+  'more_sources_one': '+ 1 fuente más',
+  'more_sources_many': '+ {n} fuentes más',
+  'bundled_title': 'Más fuentes sobre esta noticia',
+  'export_file_err':
+      'No se pudo compartir el archivo; el OPML se copió al portapapeles.',
+  'text_size': 'Tamaño de texto',
+  'size_small': 'Pequeño',
+  'size_normal': 'Normal',
+  'size_large': 'Grande',
+  'size_xlarge': 'Muy grande',
+  'line_spacing': 'Interlineado',
+  'spacing_tight': 'Compacto',
+  'spacing_normal': 'Normal',
+  'spacing_wide': 'Amplio',
+  'reader_typography': 'Texto e interlineado',
 };

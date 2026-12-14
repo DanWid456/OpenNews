@@ -60,9 +60,12 @@ URL_QUERIES = """        <intent>
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="mailto"/>
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
         </intent>"""
 
-if 'android:scheme="mailto"' not in src:
+if 'CustomTabsService' not in src:
     if "</queries>" in src:
         src = src.replace("</queries>", URL_QUERIES + "\n    </queries>", 1)
     else:
