@@ -500,18 +500,18 @@ class AppState extends ChangeNotifier {
     'wieder', 'will', 'wird', 'wirklich', 'wofür', 'wollen', 'wollte',
     'worden', 'wurde', 'wurden', 'wäre', 'zwar', 'zwischen',
     // Englisch
-    'about', 'after', 'again', 'against', 'also', 'been', 'before', 'being',
+    'about', 'after', 'again', 'against', 'been', 'before', 'being',
     'between', 'both', 'could', 'does', 'down', 'during', 'each', 'first',
     'from', 'have', 'here', 'into', 'just', 'like', 'make', 'more', 'most',
     'much', 'must', 'news', 'next', 'only', 'other', 'over', 'said', 'same',
     'says', 'should', 'some', 'such', 'than', 'that', 'their', 'them', 'then',
     'there', 'these', 'they', 'this', 'those', 'through', 'under', 'very',
-    'want', 'were', 'what', 'when', 'where', 'which', 'while', 'will', 'with',
+    'want', 'were', 'what', 'when', 'where', 'which', 'while', 'with',
     'would', 'year', 'years', 'your',
     // Französisch / Italienisch / Spanisch
     'avec', 'cette', 'comme', 'dans', 'mais', 'nous', 'plus', 'pour', 'sans',
     'sont', 'tout', 'tous', 'vous', 'anche', 'come', 'dalla', 'delle', 'degli',
-    'dopo', 'nella', 'oggi', 'pero', 'para', 'por', 'questo', 'questa',
+    'dopo', 'nella', 'oggi', 'pero', 'para', 'questo', 'questa',
     'sobre', 'sono', 'todo', 'todos', 'entre',
   };
 
