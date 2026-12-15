@@ -344,7 +344,7 @@ class CompactTile extends StatelessWidget {
                 style: _titleStyle(
                     context,
                     text.bodyLarge!.copyWith(
-                        fontSize: 15 * app.textScale,
+                        fontSize: 15,
                         height: 1.33 * app.lineSpacing))),
             const SizedBox(height: 4),
             _Meta(article),
@@ -392,7 +392,7 @@ class MagazineTile extends StatelessWidget {
                             style: _titleStyle(
                                 context,
                                 text.bodyLarge!.copyWith(
-                                    fontSize: 16 * app.textScale,
+                                    fontSize: 16,
                                     height: 1.31 * app.lineSpacing))),
                         const SizedBox(height: 6),
                         _Meta(article, showCategory: false),
@@ -446,7 +446,7 @@ class CardTile extends StatelessWidget {
                         style: _titleStyle(
                             context,
                             text.titleLarge!.copyWith(
-                                fontSize: 20 * app.textScale,
+                                fontSize: 20,
                                 height: 1.25 * app.lineSpacing))),
                     if (article.summary.isNotEmpty) ...[
                       const SizedBox(height: 6),
@@ -454,7 +454,7 @@ class CardTile extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium!.copyWith(
-                              fontSize: 14 * app.textScale,
+                              fontSize: 14,
                               height: 1.42 * app.lineSpacing,
                               color: theme.colorScheme.onSurfaceVariant)),
                     ],

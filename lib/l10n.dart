@@ -95,7 +95,8 @@ const Map<String, String> _de = {
   'sources_hint':
       'Schalter: Feed ein- oder ausschalten. Auf den Namen tippen, um Name '
           'und Thema anzupassen. Die Paywall-Quote zeigt, wie viele Artikel '
-          'ausgeblendet werden mussten.',
+          'ausgeblendet werden mussten. PUR-Abo: Cookie-Abfrage, bei der sich '
+          'Tracking nicht kostenlos vollständig ablehnen lässt.',
   'src_own_country': 'Aus deinem Land',
   'src_other': 'Weitere in deiner Sprache',
   'src_custom': 'Eigene Feeds',
@@ -169,8 +170,13 @@ const Map<String, String> _de = {
   'app_language': 'App-Sprache',
   'lang_system': 'System',
   'sec_catalog': 'Quellenliste',
+  'catalog_auto_info':
+      'Quellenliste und Filterregeln werden automatisch aktualisiert.',
   'catalog_update': 'Quellenliste aktualisieren',
   'catalog_info': 'Version {v} · {n} Quellen',
+  'rules_list': 'Filterregeln',
+  'rules_info':
+      'Version {v} · {p} PUR-Abo-/Cookie-Paywall-Domains · {h} Paywall-Domains',
   'sync_off': 'Online-Update ist noch nicht eingerichtet.',
   'sync_unreachable': 'Quellenliste nicht erreichbar.',
   'sync_needs_update': 'Neue Quellenliste braucht ein App-Update.',
@@ -307,7 +313,8 @@ const Map<String, String> _fr = {
   'sources_hint':
       'Interrupteur : activer ou désactiver le flux. Touchez le nom pour '
           'modifier le nom et le thème. Le taux de paywall indique combien '
-          "d'articles ont dû être masqués.",
+          "d'articles ont dû être masqués. Cookie-wall : bandeau de cookies "
+          'où il est impossible de tout refuser gratuitement.',
   'src_own_country': 'De votre pays',
   'src_other': 'Autres dans votre langue',
   'src_custom': 'Flux personnels',
@@ -381,8 +388,13 @@ const Map<String, String> _fr = {
   'app_language': "Langue de l'application",
   'lang_system': 'Système',
   'sec_catalog': 'Liste des sources',
+  'catalog_auto_info':
+      'La liste des sources et les règles de filtrage sont mises à jour automatiquement.',
   'catalog_update': 'Mettre à jour la liste des sources',
   'catalog_info': 'Version {v} · {n} sources',
+  'rules_list': 'Règles de filtrage',
+  'rules_info':
+      'Version {v} · {p} domaines cookie-wall · {h} domaines paywall',
   'sync_off': "La mise à jour en ligne n'est pas encore configurée.",
   'sync_unreachable': 'Liste des sources inaccessible.',
   'sync_needs_update':
@@ -518,7 +530,8 @@ const Map<String, String> _it = {
   'sources_hint':
       'Interruttore: attiva o disattiva il feed. Tocca il nome per '
           'modificare nome e tema. La quota di paywall indica quanti '
-          'articoli sono stati nascosti.',
+          'articoli sono stati nascosti. Cookie-wall: richiesta di cookie '
+          'in cui non è possibile rifiutare tutto gratuitamente.',
   'src_own_country': 'Dal tuo paese',
   'src_other': 'Altre nella tua lingua',
   'src_custom': 'Feed personali',
@@ -591,8 +604,13 @@ const Map<String, String> _it = {
   'app_language': "Lingua dell'app",
   'lang_system': 'Sistema',
   'sec_catalog': 'Elenco delle fonti',
+  'catalog_auto_info':
+      "L'elenco delle fonti e le regole di filtro si aggiornano automaticamente.",
   'catalog_update': "Aggiorna l'elenco delle fonti",
   'catalog_info': 'Versione {v} · {n} fonti',
+  'rules_list': 'Regole di filtro',
+  'rules_info':
+      'Versione {v} · {p} domini cookie-wall · {h} domini paywall',
   'sync_off': "L'aggiornamento online non è ancora configurato.",
   'sync_unreachable': 'Elenco delle fonti non raggiungibile.',
   'sync_needs_update': "Il nuovo elenco richiede un aggiornamento dell'app.",
@@ -724,7 +742,8 @@ const Map<String, String> _en = {
   'country_CA': 'Canada',
   'sources_hint':
       'Switch: turn a feed on or off. Tap the name to change name and '
-          'topic. The paywall rate shows how many articles had to be hidden.',
+          'topic. The paywall rate shows how many articles had to be hidden. '
+          'Cookie wall: cookie prompt where tracking cannot be fully rejected for free.',
   'src_own_country': 'From your country',
   'src_other': 'More in your language',
   'src_custom': 'Your feeds',
@@ -797,8 +816,13 @@ const Map<String, String> _en = {
   'app_language': 'App language',
   'lang_system': 'System',
   'sec_catalog': 'Source list',
+  'catalog_auto_info':
+      'The source list and filter rules are updated automatically.',
   'catalog_update': 'Update source list',
   'catalog_info': 'Version {v} · {n} sources',
+  'rules_list': 'Filter rules',
+  'rules_info':
+      'Version {v} · {p} cookie-paywall domains · {h} paywall domains',
   'sync_off': 'Online update is not set up yet.',
   'sync_unreachable': 'Source list cannot be reached.',
   'sync_needs_update': 'The new source list needs an app update.',
@@ -926,7 +950,11 @@ const Map<String, String> _es = {
   'country_GB': 'Reino Unido',
   'country_US': 'Estados Unidos',
   'country_CA': 'Canadá',
-  'sources_hint': 'Interruptor: activa o desactiva la fuente. Toca el nombre para cambiar nombre y tema. La tasa de pago indica cuántos artículos hubo que ocultar.',
+  'sources_hint':
+      'Interruptor: activa o desactiva la fuente. Toca el nombre para cambiar '
+          'nombre y tema. La tasa de pago indica cuántos artículos hubo que '
+          'ocultar. Muro cookies: aviso de cookies que no permite rechazar '
+          'todo gratis.',
   'src_own_country': 'De tu país',
   'src_other': 'Otras en tu idioma',
   'src_custom': 'Tus fuentes',
@@ -994,8 +1022,13 @@ const Map<String, String> _es = {
   'app_language': 'Idioma de la aplicación',
   'lang_system': 'Sistema',
   'sec_catalog': 'Lista de fuentes',
+  'catalog_auto_info':
+      'La lista de fuentes y las reglas de filtro se actualizan automáticamente.',
   'catalog_update': 'Actualizar la lista de fuentes',
   'catalog_info': 'Versión {v} · {n} fuentes',
+  'rules_list': 'Reglas de filtro',
+  'rules_info':
+      'Versión {v} · {p} dominios muro cookies · {h} dominios paywall',
   'sync_off': 'La actualización en línea aún no está configurada.',
   'sync_unreachable': 'No se puede acceder a la lista de fuentes.',
   'sync_needs_update': 'La nueva lista de fuentes requiere actualizar la aplicación.',

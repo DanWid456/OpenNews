@@ -38,6 +38,15 @@ class NewsApp extends StatelessWidget {
         theme: _theme(Brightness.light),
         darkTheme: _theme(Brightness.dark),
         themeMode: app.themeMode,
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final factor =
+              (mq.textScaler.scale(1.0) * app.textScale).clamp(0.8, 1.8);
+          return MediaQuery(
+            data: mq.copyWith(textScaler: TextScaler.linear(factor)),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: app.onboarded ? const HomeShell() : const OnboardingScreen(),
       ),
     );

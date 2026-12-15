@@ -72,7 +72,7 @@ class SourcesScreen extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: fg,
           height: 1.25,
@@ -200,11 +200,13 @@ class SourcesScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 88),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Text(
                   '${tr('sources_hint')}\n\n${tr('sources_widget')}',
-                  style: text.bodySmall!.copyWith(
-                    color: scheme.onSurface.withAlpha(210),
+                  style: text.bodyMedium!.copyWith(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: scheme.onSurface.withAlpha(215),
                   ),
                 ),
               ),

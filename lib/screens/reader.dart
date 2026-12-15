@@ -52,10 +52,26 @@ class ReaderScreen extends StatelessWidget {
                   SegmentedButton<double>(
                     showSelectedIcon: false,
                     segments: [
-                      ButtonSegment(value: 0.9, label: Text(tr('size_small'))),
-                      ButtonSegment(value: 1.0, label: Text(tr('size_normal'))),
-                      ButtonSegment(value: 1.15, label: Text(tr('size_large'))),
-                      ButtonSegment(value: 1.3, label: Text(tr('size_xlarge'))),
+                      ButtonSegment(
+                          value: 0.9,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('size_small')))),
+                      ButtonSegment(
+                          value: 1.0,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('size_normal')))),
+                      ButtonSegment(
+                          value: 1.15,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('size_large')))),
+                      ButtonSegment(
+                          value: 1.3,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('size_xlarge')))),
                     ],
                     selected: {_closest(app.textScale, const [0.9, 1.0, 1.15, 1.3])},
                     onSelectionChanged: (s) => app.setTextScale(s.first),
@@ -70,11 +86,20 @@ class ReaderScreen extends StatelessWidget {
                     showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
-                          value: 0.92, label: Text(tr('spacing_tight'))),
+                          value: 0.92,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('spacing_tight')))),
                       ButtonSegment(
-                          value: 1.0, label: Text(tr('spacing_normal'))),
+                          value: 1.0,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('spacing_normal')))),
                       ButtonSegment(
-                          value: 1.18, label: Text(tr('spacing_wide'))),
+                          value: 1.18,
+                          label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(tr('spacing_wide')))),
                     ],
                     selected: {
                       _closest(app.lineSpacing, const [0.92, 1.0, 1.18])
@@ -113,7 +138,6 @@ class ReaderScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) {
-        final scale = app.textScale;
         final spacing = app.lineSpacing;
         return Scaffold(
           appBar: AppBar(
@@ -137,7 +161,7 @@ class ReaderScreen extends StatelessWidget {
             children: [
               Text(article.title,
                   style: text.headlineSmall!.copyWith(
-                      fontSize: 24 * scale,
+                      fontSize: 24,
                       fontWeight: FontWeight.w600,
                       height: 1.25 * spacing)),
               const SizedBox(height: 8),
@@ -159,7 +183,7 @@ class ReaderScreen extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 14 * spacing),
                   child: Text(p,
                       style: text.bodyLarge!.copyWith(
-                          fontSize: 17 * scale, height: 1.55 * spacing)),
+                          fontSize: 17, height: 1.55 * spacing)),
                 ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

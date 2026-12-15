@@ -394,13 +394,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SegmentedButton<double>(
                       showSelectedIcon: false,
                       segments: [
-                        ButtonSegment(value: 0.9, label: Text(tr('size_small'))),
                         ButtonSegment(
-                            value: 1.0, label: Text(tr('size_normal'))),
+                            value: 0.9,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('size_small')))),
                         ButtonSegment(
-                            value: 1.15, label: Text(tr('size_large'))),
+                            value: 1.0,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('size_normal')))),
                         ButtonSegment(
-                            value: 1.3, label: Text(tr('size_xlarge'))),
+                            value: 1.15,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('size_large')))),
+                        ButtonSegment(
+                            value: 1.3,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('size_xlarge')))),
                       ],
                       selected: {
                         _closest(app.textScale, const [0.9, 1.0, 1.15, 1.3])
@@ -417,11 +430,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
-                            value: 0.92, label: Text(tr('spacing_tight'))),
+                            value: 0.92,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('spacing_tight')))),
                         ButtonSegment(
-                            value: 1.0, label: Text(tr('spacing_normal'))),
+                            value: 1.0,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('spacing_normal')))),
                         ButtonSegment(
-                            value: 1.18, label: Text(tr('spacing_wide'))),
+                            value: 1.18,
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('spacing_wide')))),
                       ],
                       selected: {
                         _closest(app.lineSpacing, const [0.92, 1.0, 1.18])
@@ -433,13 +455,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       segments: [
                         ButtonSegment(
                             value: ThemeMode.system,
-                            label: Text(tr('theme_system'))),
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('theme_system')))),
                         ButtonSegment(
                             value: ThemeMode.light,
-                            label: Text(tr('theme_light'))),
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('theme_light')))),
                         ButtonSegment(
                             value: ThemeMode.dark,
-                            label: Text(tr('theme_dark'))),
+                            label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr('theme_dark')))),
                       ],
                       selected: {app.themeMode},
                       onSelectionChanged: (s) => app.setThemeMode(s.first),
@@ -448,14 +476,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               SectionHeader(tr('sec_catalog')),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  tr('catalog_auto_info'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.sync),
-                title: Text(tr('catalog_update')),
+                title: Text(tr('sec_catalog')),
                 subtitle: Text(tr('catalog_info', {
                   'v': app.catalog.version,
                   'n': app.catalog.sources.length,
                 })),
-                onTap: () async => _snack(await app.syncCatalog()),
+              ),
+              ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: Text(tr('rules_list')),
+                subtitle: Text(tr('rules_info', {
+                  'v': app.domainRules.version,
+                  'p': app.domainRules.purDomains.length,
+                  'h': app.domainRules.hardPaywallDomains.length,
+                })),
               ),
               SectionHeader(tr('sec_about')),
               ListTile(

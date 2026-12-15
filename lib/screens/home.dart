@@ -162,8 +162,8 @@ class _FeedScreenState extends State<FeedScreen> {
     return InkWell(
       onTap: () => app.setCategory(id),
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           border: Border(
